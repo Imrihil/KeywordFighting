@@ -133,7 +133,7 @@ internal class GameEngine(IAppContext context, ILogger<GameEngine> logger) : IGa
         (character.HasInitiative ? "=> " : "   ") +
         $"{character.Name}, {character.Hand.FightsCount}"
         + (character.Hand.LightWound != null ? ".5" : "")
-        + "/{character.FullHandSize} PŻ"
+        + $"/{character.FullHandSize} PŻ"
         + (character.IsStunned ? ", ogłuszony" : "")
         + (character.CounterattackResistance ? ", odporny na kontratak" : "")
         + (character.IsStrengthened ? ", obrażenia x2" : "");

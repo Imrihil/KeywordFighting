@@ -9,11 +9,18 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+	  <None Remove="data\Keyword fighting cards - Equipment.csv" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<Content Include="appsettings.json">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</Content>
 		<Content Include="data\Keyword fighting cards - Combat.csv">
 			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</Content>
+		<Content Include="data\Keyword fighting cards - Equipment.csv">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</Content>
 	</ItemGroup>
 

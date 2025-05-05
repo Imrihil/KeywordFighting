@@ -1,46 +1,86 @@
 ﻿namespace KeywordFighting.Model;
 
-public record Equipment(string Type, string Name, Power Power, short Cost);
+public record Equipment
+{
+    public string Type { get; set; }
+    public string Name { get; set; }
+    public Power Power { get; set; } = new();
+    public double Cost { get; set; }
 
-public record Weapon(string Name, Power Power, short Cost) : Equipment("weapon", Name, Power, Cost)
+    public Equipment() { }
+    public Equipment(string type, string name, Power power, double cost)
+    {
+        Type = type;
+        Name = name;
+        Power = power;
+        Cost = cost;
+    }
+}
+
+public record Weapon : Equipment
 {
     public const string TypeName = "weapon";
     public static Weapon Default => new("Ręce", Power.Zero, 0);
+
+    public Weapon() { }
+    public Weapon(string name, Power power, double cost)
+        : base(TypeName, name, power, cost)
+    { }
 }
 
-public record Armor(string Name, Power Power, short Cost) : Equipment("armor", Name, Power, Cost)
+public record Armor : Equipment
 {
     public const string TypeName = "armor";
     public static Armor Default => new("Nic", Power.Zero, 0);
+
+    public Armor() { }
+    public Armor(string name, Power power, double cost)
+        : base(TypeName, name, power, cost)
+    { }
 }
 
-public record Helmet(string Name, Power Power, short Cost) : Equipment("helmet", Name, Power, Cost)
+public record Helmet : Equipment
 {
     public const string TypeName = "helmet";
     public static Helmet Default => new("Nic", Power.Zero, 0);
+
+    public Helmet() { }
+    public Helmet(string name, Power power, double cost)
+        : base(TypeName, name, power, cost)
+    { }
 }
 
-public record Bracers(string Name, Power Power, short Cost) : Equipment("bracers", Name, Power, Cost)
+public record Bracers : Equipment
 {
     public const string TypeName = "bracers";
     public static Bracers Default => new("Nic", Power.Zero, 0);
+
+    public Bracers() { }
+    public Bracers(string name, Power power, double cost)
+        : base(TypeName, name, power, cost)
+    { }
 }
 
-public record Greaves(string Name, Power Power, short Cost) : Equipment("greaves", Name, Power, Cost)
+public record Greaves : Equipment
 {
     public const string TypeName = "greaves";
     public static Greaves Default => new("Nic", Power.Zero, 0);
+
+    public Greaves() { }
+    public Greaves(string name, Power power, double cost)
+        : base(TypeName, name, power, cost)
+    { }
 }
 
 public record Power
 {
     public static Power Zero => new(0, 0, 0);
 
-    public double Bludgeoning { get; set; }
-    public double Piercing { get; set; }
-    public double Slashing { get; set; }
+    public double? Bludgeoning { get; set; }
+    public double? Piercing { get; set; }
+    public double? Slashing { get; set; }
     public double? Counterattack { get; set; }
-    private double[] AllPowers => [Bludgeoning, Piercing, Slashing];
+    private double[] AllPowers => [Bludgeoning ?? 0, Piercing ?? 0, Slashing ?? 0];
     public double Max => AllPowers.Max();
     public double Min => AllPowers.Min();
     public IEnumerable<DamageType> Advantages => Min == Max ? [] : new List<DamageType?>([
@@ -51,7 +91,7 @@ public record Power
 
     public Power() { }
 
-    public Power(double bludgeoning, double piercing, double slashing, double? counterattack = null)
+    public Power(double? bludgeoning, double? piercing, double? slashing, double? counterattack = null)
     {
         Bludgeoning = bludgeoning;
         Piercing = piercing;

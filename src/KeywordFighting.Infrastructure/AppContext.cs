@@ -41,15 +41,14 @@ internal class AppContext(ILogger<AppContext> logger) : IAppContext
         _ => equipment
     };
 
-    private static IEnumerable<T> LoadCards<T, TMap>(string combatPath)
+    private static T[] LoadCards<T, TMap>(string path)
         where TMap : ClassMap
     {
-        using var reader = new StreamReader(combatPath);
+        using var reader = new StreamReader(path);
         using var csv = new CsvReader(reader, CultureInfo.InvariantCulture);
 
         csv.Context.RegisterClassMap<TMap>();
-        var records = csv.GetRecords<T>();
-        return records;
+        return csv.GetRecords<T>().ToArray();
     }
 
     private sealed class FightCardMap : ClassMap<FightCard>
@@ -87,7 +86,7 @@ internal class AppContext(ILogger<AppContext> logger) : IAppContext
     {
         public EquipmentMap()
         {
-            Map(m => m.Type).Name("type");
+            Map(m => m.Type).Name("typ");
             Map(m => m.Name).Name("nazwa");
             Map(m => m.Power.Bludgeoning).Name("miażdżone");
             Map(m => m.Power.Piercing).Name("kłute");

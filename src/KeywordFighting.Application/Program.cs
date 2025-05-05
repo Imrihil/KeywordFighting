@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Serilog;
 
-Console.WriteLine("Hello, World!");
+Console.WriteLine("Loading...");
 
 var cts = new CancellationTokenSource();
 Console.CancelKeyPress += (s, e) =>
