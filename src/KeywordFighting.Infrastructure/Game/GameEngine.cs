@@ -219,10 +219,10 @@ internal class GameEngine(IAppContext context, ILogger<GameEngine> logger) : IGa
     {
         Enum.TryParse(characterCard.Attack.TargetRaw, out TargetEnum target);
         var attackMultiplier = (attacker.IsStrengthened ? 2 : 1)
-                               * GetWeaponMultiplier(attacker.Weapon, defender.GetArmorByTarget(target), characterCard.Attack.DamageType, false);
+                               * GetWeaponMultiplier(attacker.Weapon, defender.GetArmorByTarget(target), characterCard.Attack.Advantage);
         var healingMultiplier = attacker.IsStrengthened ? 2 : 1;
         var counterattackMultiplier = (attacker.CounterattackResistance ? 0 : 1)
-                                      * GetWeaponMultiplier(defender.Weapon, defender.GetArmorByTarget(target), DamageType.Any, true);
+                                      * GetWeaponMultiplier(defender.Weapon, defender.GetArmorByTarget(target), null);
 
         var outcome = characterCard.Attack.GetOutcome(enemyCard.Defense, attackMultiplier,
             healingMultiplier, counterattackMultiplier, defender.IsStunned);
@@ -238,8 +238,8 @@ internal class GameEngine(IAppContext context, ILogger<GameEngine> logger) : IGa
         }
     }
 
-    private double GetWeaponMultiplier(Weapon weapon, Equipment armor, DamageType type, bool isCounterattack) =>
-        Math.Pow(2, isCounterattack ? weapon.CounterattackPower.Get(type) : weapon.Power.Get(type)) / Math.Pow(2, armor.Power.Get(type));
+    private double GetWeaponMultiplier(Weapon weapon, Equipment armor, Power? attackAdvantage) =>
+        Math.Pow(2, (int)(weapon.Power + (attackAdvantage ?? Power.Zero) - armor.Power).Max);
 
     private string ResolveSuccessfulAttack(Character character, Character defender, SuccessfulAttackOutcome outcome)
     {

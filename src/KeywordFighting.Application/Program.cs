@@ -32,7 +32,8 @@ logger.LogInformation(" =================== NEW GAME =================== ");
 
 var appOptions = host.Services.GetRequiredService<IOptionsMonitor<AppOptions>>();
 var appContext = host.Services.GetRequiredService<IAppContext>();
-await appContext.LoadAsync(appOptions.CurrentValue.CloseCombatFilePath, cts.Token);
+await appContext.LoadAsync(appOptions.CurrentValue.CloseCombatFilePath, 
+    appOptions.CurrentValue.EquipmentFilePath, cts.Token);
 
 Console.WriteLine("Gra rozpoczęta! Naciśnij ctrl+C żeby przerwać.");
 

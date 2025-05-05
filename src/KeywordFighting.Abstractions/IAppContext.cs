@@ -9,5 +9,5 @@ public interface IAppContext
     public Character Character { get; }
     public Enemy Enemy { get; }
 
-    public Task LoadAsync(string path, CancellationToken cancellationToken);
+    public Task LoadAsync(string combatPath, string equipmentPath, CancellationToken cancellationToken);
 }

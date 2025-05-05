@@ -104,7 +104,7 @@ public record Character
         TargetEnum.Torso => Armor,
         TargetEnum.Hands => Bracers,
         TargetEnum.Legs => Greaves,
-        _ => new Equipment("Nic", new Power(0, 0, 0), 0)
+        _ => new Equipment("armor", "Nic", Power.Zero, 0)
     };
 }
 

@@ -9,23 +9,47 @@ namespace KeywordFighting;
 internal class AppContext(ILogger<AppContext> logger) : IAppContext
 {
     public FightCardDeck FightDeck { get; private set; } = new([]);
-    public List<Equipment> Equipments { get; } = new();
+    public List<Equipment> Equipments { get; private set; } = new();
+    public IEnumerable<Weapon> WeaponsList => Equipments.OfType<Weapon>();
+    public IEnumerable<Helmet> HelmetsList => Equipments.OfType<Helmet>();
+    public IEnumerable<Armor> ArmorsList => Equipments.OfType<Armor>();
+    public IEnumerable<Bracers> BracersList => Equipments.OfType<Bracers>();
+    public IEnumerable<Greaves> GreavesList => Equipments.OfType<Greaves>();
     public Character Character { get; } = new("Player");
     public Enemy Enemy { get; } = new("Enemy");
 
-    public async Task LoadAsync(string path, CancellationToken cancellationToken)
+    public async Task LoadAsync(string combatPath, string equipmentPath, CancellationToken cancellationToken)
     {
-        logger.LogDebug("Loading context from {path}.", path);
+        logger.LogDebug("Loading context from {path}.", combatPath);
 
-        using var reader = new StreamReader(path);
+        var fightCards = LoadCards<FightCard, FightCardMap>(combatPath);
+        FightDeck = new FightCardDeck(fightCards);
+        logger.LogDebug("Loaded {count} fight cards.", FightDeck.Size);
+
+        var equipments = LoadCards<Equipment, EquipmentMap>(equipmentPath);
+        Equipments = equipments.Select(CastEquipment).ToList();
+        logger.LogDebug("Loaded {count} equipment cards.", Equipments.Count);
+    }
+
+    private Equipment CastEquipment(Equipment equipment) => equipment.Type.ToLower() switch
+    {
+        Weapon.TypeName => new Weapon(equipment.Name, equipment.Power, equipment.Cost),
+        Helmet.TypeName => new Helmet(equipment.Name, equipment.Power, equipment.Cost),
+        Armor.TypeName => new Armor(equipment.Name, equipment.Power, equipment.Cost),
+        Bracers.TypeName => new Bracers(equipment.Name, equipment.Power, equipment.Cost),
+        Greaves.TypeName => new Greaves(equipment.Name, equipment.Power, equipment.Cost),
+        _ => equipment
+    };
+
+    private static IEnumerable<T> LoadCards<T, TMap>(string combatPath)
+        where TMap : ClassMap
+    {
+        using var reader = new StreamReader(combatPath);
         using var csv = new CsvReader(reader, CultureInfo.InvariantCulture);
 
-        csv.Context.RegisterClassMap<FightCardMap>();
-        var records = csv.GetRecords<FightCard>();
-
-        FightDeck = new FightCardDeck(records);
-
-        logger.LogDebug("Loaded {count} cards.", FightDeck.Size);
+        csv.Context.RegisterClassMap<TMap>();
+        var records = csv.GetRecords<T>();
+        return records;
     }
 
     private sealed class FightCardMap : ClassMap<FightCard>
@@ -42,6 +66,9 @@ internal class AppContext(ILogger<AppContext> logger) : IAppContext
             Map(m => m.Attack.HitDescription).Name("efekt trafienia");
             Map(m => m.Attack.TargetRaw).Name("miejsce trafienia");
             Map(m => m.Attack.Damage).Name("rany");
+            Map(m => m.Attack.Advantage.Bludgeoning).Name("miażdżone");
+            Map(m => m.Attack.Advantage.Piercing).Name("kłute");
+            Map(m => m.Attack.Advantage.Slashing).Name("sieczne");
             Map(m => m.Attack.Stun).Name("ogłuszenie");
             Map(m => m.Attack.CounterattackResistance).Name("odporność na kontratak");
             Map(m => m.Attack.Strengthen).Name("wzmocnienie x2");
@@ -53,6 +80,20 @@ internal class AppContext(ILogger<AppContext> logger) : IAppContext
             Map(m => m.Defense.Effectiveness.Dodge).Name("obrona: unik");
             Map(m => m.Defense.Effectiveness.Capture).Name("obrona: związanie");
             Map(m => m.Defense.Effectiveness.Counterattack).Name("obrona: kontra");
+        }
+    }
+
+    private sealed class EquipmentMap : ClassMap<Equipment>
+    {
+        public EquipmentMap()
+        {
+            Map(m => m.Type).Name("type");
+            Map(m => m.Name).Name("nazwa");
+            Map(m => m.Power.Bludgeoning).Name("miażdżone");
+            Map(m => m.Power.Piercing).Name("kłute");
+            Map(m => m.Power.Slashing).Name("sieczne");
+            Map(m => m.Power.Counterattack).Name("kontra");
+            Map(m => m.Cost).Name("koszt");
         }
     }
 }

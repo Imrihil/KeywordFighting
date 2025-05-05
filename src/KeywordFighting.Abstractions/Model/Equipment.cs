@@ -1,58 +1,81 @@
 ﻿namespace KeywordFighting.Model;
 
-public record Equipment(string Name, Power Power, short Cost);
+public record Equipment(string Type, string Name, Power Power, short Cost);
 
-public record Weapon(string Name, Power Power, Power CounterattackPower, short Cost) : Equipment(Name, Power, Cost)
+public record Weapon(string Name, Power Power, short Cost) : Equipment("weapon", Name, Power, Cost)
 {
-    public static Weapon None => new("Ręce", new Power(0, 0, 0), new Power(0, 0, 0), 0);
-    public static Weapon Default => new("Krótki miecz", new Power(0, 1, 1), new Power(0, 1, 1), 1);
+    public const string TypeName = "weapon";
+    public static Weapon Default => new("Ręce", Power.Zero, 0);
 }
 
-public record Armor(string Name, Power Power, short Cost) : Equipment(Name, Power, Cost)
+public record Armor(string Name, Power Power, short Cost) : Equipment("armor", Name, Power, Cost)
 {
-    public static Armor None => new("Nic", new Power(0, 0, 0), 0);
-    public static Armor Default => new("Koszulka", new Power(1, 1, 1), 1);
+    public const string TypeName = "armor";
+    public static Armor Default => new("Nic", Power.Zero, 0);
 }
 
-public record Helmet(string Name, Power Power, short Cost) : Equipment(Name, Power, Cost)
+public record Helmet(string Name, Power Power, short Cost) : Equipment("helmet", Name, Power, Cost)
 {
-    public static Helmet None => new("Nic", new Power(0, 0, 0), 0);
-    public static Helmet Default => new("Kapelusz", new Power(1, 1, 1), 1);
+    public const string TypeName = "helmet";
+    public static Helmet Default => new("Nic", Power.Zero, 0);
 }
 
-public record Bracers(string Name, Power Power, short Cost) : Equipment(Name, Power, Cost)
+public record Bracers(string Name, Power Power, short Cost) : Equipment("bracers", Name, Power, Cost)
 {
-    public static Bracers None => new("Nic", new Power(0, 0, 0), 0);
-    public static Bracers Default => new("Rękawy", new Power(1, 1, 1), 1);
+    public const string TypeName = "bracers";
+    public static Bracers Default => new("Nic", Power.Zero, 0);
 }
 
-public record Greaves(string Name, Power Power, short Cost) : Equipment(Name, Power, Cost)
+public record Greaves(string Name, Power Power, short Cost) : Equipment("greaves", Name, Power, Cost)
 {
-    public static Greaves None => new("Nic", new Power(0, 0, 0), 0);
-    public static Greaves Default => new("Kalesony", new Power(1, 1, 1), 1);
+    public const string TypeName = "greaves";
+    public static Greaves Default => new("Nic", Power.Zero, 0);
 }
 
 public record Power
 {
-    public short Bludgeoning { get; set; }
-    public short Piercing { get; set; }
-    public short Slashing { get; set; }
+    public static Power Zero => new(0, 0, 0);
+
+    public double Bludgeoning { get; set; }
+    public double Piercing { get; set; }
+    public double Slashing { get; set; }
+    public double? Counterattack { get; set; }
+    private double[] AllPowers => [Bludgeoning, Piercing, Slashing];
+    public double Max => AllPowers.Max();
+    public double Min => AllPowers.Min();
+    public IEnumerable<DamageType> Advantages => Min == Max ? [] : new List<DamageType?>([
+        Bludgeoning == Max ? DamageType.Bludgeoning : null,
+        Piercing == Max ? DamageType.Piercing : null,
+        Slashing == Max ? DamageType.Slashing : null
+    ]).OfType<DamageType>();
 
     public Power() { }
 
-    public Power(short bludgeoning, short piercing, short slashing)
+    public Power(double bludgeoning, double piercing, double slashing, double? counterattack = null)
     {
         Bludgeoning = bludgeoning;
         Piercing = piercing;
         Slashing = slashing;
+        Counterattack = counterattack;
     }
 
-    public short Get(DamageType type) => type switch
-    {
-        DamageType.Any => Math.Max(Math.Max(Bludgeoning, Piercing), Slashing),
-        DamageType.Bludgeoning => Bludgeoning,
-        DamageType.Piercing => Piercing,
-        DamageType.Slashing => Slashing,
-        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
-    };
+    public static Power operator +(Power power1, Power power2) => new Power(
+        power1.Bludgeoning + power2.Bludgeoning,
+        power1.Piercing + power2.Piercing,
+        power1.Slashing + power2.Slashing,
+        power1.Counterattack + power2.Counterattack);
+
+    public static Power operator -(Power power1, Power power2) => new Power(
+        power1.Bludgeoning - power2.Bludgeoning,
+        power1.Piercing - power2.Piercing,
+        power1.Slashing - power2.Slashing,
+        power1.Counterattack - power2.Counterattack);
+}
+
+public enum DamageType
+{
+    Any,
+    Bludgeoning,
+    Piercing,
+    Slashing
 }

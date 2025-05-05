@@ -10,13 +10,12 @@ public record AttackStats
 {
     public string Name { get; set; }
     public string Description { get; set; }
-    public Effectiveness Effectiveness { get; set; }
+    public Effectiveness Effectiveness { get; set; } = new();
     public string HitDescription { get; set; }
     public string TargetRaw { get; set; }
     public TargetEnum Target => Enum.TryParse(TargetRaw, out TargetEnum @enum) ? @enum : TargetEnum.Torso;
+    public Power Advantage { get; set; } = new();
     public double? Damage { get; set; }
-    public string DamageTypeRaw { get; set; }
-    public DamageType DamageType => Enum.TryParse(DamageTypeRaw, out DamageType @enum) ? @enum : DamageType.Any;
     public short? Stun { get; set; }
     public short? CounterattackResistance { get; set; }
     public short? Strengthen { get; set; }
@@ -46,7 +45,7 @@ public record DefenseStats
 {
     public string Name { get; set; }
     public string Description { get; set; }
-    public Effectiveness Effectiveness { get; set; }
+    public Effectiveness Effectiveness { get; set; } = new();
 }
 
 public record Effectiveness
@@ -92,12 +91,4 @@ public record Damage(double Count)
     public static bool operator <(Damage damage, double count) => damage.Count < count;
     public static bool operator ==(Damage damage, double count) => Math.Abs(damage.Count - count) < 0.000001;
     public static bool operator !=(Damage damage, double count) => Math.Abs(damage.Count - count) > 0.000001;
-}
-
-public enum DamageType
-{
-    Any,
-    Bludgeoning,
-    Piercing,
-    Slashing
 }
