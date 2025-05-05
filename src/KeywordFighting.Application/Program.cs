@@ -4,6 +4,7 @@ using KeywordFighting;
 using KeywordFighting.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Serilog;
 
@@ -26,19 +27,41 @@ builder.Services
 
 using var host = builder.Build();
 
+var logger = host.Services.GetRequiredService<ILogger<Program>>();
+logger.LogInformation(" =================== NEW GAME =================== ");
+
 var appOptions = host.Services.GetRequiredService<IOptionsMonitor<AppOptions>>();
 var appContext = host.Services.GetRequiredService<IAppContext>();
 await appContext.LoadAsync(appOptions.CurrentValue.CloseCombatFilePath, cts.Token);
 
-Console.WriteLine("App started! Press ctrl+C to abort.");
+Console.WriteLine("Gra rozpoczęta! Naciśnij ctrl+C żeby przerwać.");
 
 var engine = host.Services.GetRequiredService<IGameEngine>();
 string? action = null;
 while (!engine.IsFinished)
 {
-    var description = await engine.ContinueAsync(action, cts.Token);
-    Console.WriteLine(description);
-    action = Console.ReadLine();
+    try
+    {
+        var result = await engine.ContinueAsync(action, cts.Token);
+        if (result.IsSuccess)
+        {
+            Console.Clear();
+            Console.WriteLine(result.Description);
+            action = Console.ReadLine();
+        }
+        else if (result.Description != null)
+        {
+            Console.WriteLine(result.Description);
+            action = Console.ReadLine();
+        }
+    }
+    catch (Exception ex)
+    {
+        logger.LogCritical(ex, "An unexpected error occurred!");
+        Console.WriteLine("[Błąd] Wystąpił nieoczekiwany błąd, przepraszamy. Aby wyjaśnić sytuację, skontaktuj się z administratorem załączając plik logów.");
+    }
 }
 
-Console.WriteLine("App finished!");
+var message = "Walka skończona. " + (engine.IsWon ? "Przeciwnik został pokonany!" : "Gracz został pokonany.");
+logger.LogInformation(message);
+Console.WriteLine(message);
