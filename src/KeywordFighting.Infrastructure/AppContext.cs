@@ -5,7 +5,6 @@ using Microsoft.Extensions.Logging;
 using System.Globalization;
 
 namespace KeywordFighting;
-
 internal class AppContext(ILogger<AppContext> logger) : IAppContext
 {
     public IReadOnlyCollection<FightCard> FightCards { get; private set; } = new List<FightCard>();

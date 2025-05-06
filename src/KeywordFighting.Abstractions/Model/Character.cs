@@ -1,5 +1,4 @@
 ﻿namespace KeywordFighting.Model;
-
 public record Character
 {
     private static ulong _id;

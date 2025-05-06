@@ -1,7 +1,6 @@
 ﻿using KeywordFighting.Model;
 
-namespace KeywordFighting.Game;
-
+namespace KeywordFighting;
 internal class GameContext(IAppContext context) : IGameContext
 {
     public Deck<FightCard> FightDeck { get; } = new(context.FightCards);

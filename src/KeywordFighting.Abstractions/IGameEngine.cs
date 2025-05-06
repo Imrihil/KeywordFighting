@@ -1,5 +1,4 @@
 ﻿namespace KeywordFighting;
-
 public interface IEngine
 {
     bool IsFinished { get; }

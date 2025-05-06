@@ -1,7 +1,6 @@
 ﻿using KeywordFighting.Model;
 
 namespace KeywordFighting;
-
 public interface IGameContext
 {
     Deck<FightCard> FightDeck { get; }

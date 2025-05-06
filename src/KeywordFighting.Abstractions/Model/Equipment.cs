@@ -1,5 +1,4 @@
 ﻿namespace KeywordFighting.Model;
-
 public record Equipment
 {
     public string Type { get; set; }

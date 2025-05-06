@@ -1,6 +1,4 @@
-﻿
-namespace KeywordFighting.Model;
-
+﻿namespace KeywordFighting.Model;
 public class Deck<T>
 {
     public int Size => _cards.Count;

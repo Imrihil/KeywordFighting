@@ -13,6 +13,7 @@ var builder = Host.CreateApplicationBuilder();
 builder.Services
     .AddSerilog(configuration => configuration.ReadFrom.Configuration(builder.Configuration))
     .Configure<AppOptions>(builder.Configuration)
+    .AddKeywordFightingApplication()
     .AddKeywordFightingInfrastructure()
     .AddCancellationTokenSourceProvider();
 

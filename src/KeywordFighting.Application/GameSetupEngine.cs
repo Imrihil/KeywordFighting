@@ -1,10 +1,8 @@
 ﻿using KeywordFighting.Model;
 using Microsoft.Extensions.Logging;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
-namespace KeywordFighting.Game;
-
-class GameSetupEngine(IAppContext appContext, IGameContext gameContext, ILogger<GameSetupEngine> logger) : Engine, IGameSetupEngine
+namespace KeywordFighting;
+internal class GameSetupEngine(IAppContext appContext, IGameContext gameContext, ILogger<GameSetupEngine> logger) : Engine, IGameSetupEngine
 {
     public bool IsFinished { get; private set; }
 

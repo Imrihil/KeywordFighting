@@ -1,5 +1,4 @@
 ﻿namespace KeywordFighting.Model;
-
 public record FightCard : Card
 {
     public AttackStats Attack { get; set; }

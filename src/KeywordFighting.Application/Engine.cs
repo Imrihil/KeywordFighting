@@ -1,5 +1,6 @@
 ﻿using KeywordFighting.Model;
 
+namespace KeywordFighting;
 internal class Engine
 {
     protected static int? GetIndex(string action)

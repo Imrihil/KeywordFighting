@@ -1,8 +1,7 @@
 ﻿using KeywordFighting.Model;
 using Microsoft.Extensions.Logging;
 
-namespace KeywordFighting.Game;
-
+namespace KeywordFighting;
 internal class GameEngine(IGameContext context, ILogger<GameEngine> logger) : Engine, IGameEngine
 {
     public bool IsWon { get; set; }
