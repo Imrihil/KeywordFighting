@@ -8,26 +8,22 @@ namespace KeywordFighting;
 
 internal class AppContext(ILogger<AppContext> logger) : IAppContext
 {
-    public FightCardDeck FightDeck { get; private set; } = new([]);
-    public List<Equipment> Equipments { get; private set; } = new();
+    public IReadOnlyCollection<FightCard> FightCards { get; private set; } = new List<FightCard>();
+    public IReadOnlyCollection<Equipment> Equipments { get; private set; } = new List<Equipment>();
     public IEnumerable<Weapon> WeaponsList => Equipments.OfType<Weapon>();
     public IEnumerable<Helmet> HelmetsList => Equipments.OfType<Helmet>();
     public IEnumerable<Armor> ArmorsList => Equipments.OfType<Armor>();
     public IEnumerable<Bracers> BracersList => Equipments.OfType<Bracers>();
     public IEnumerable<Greaves> GreavesList => Equipments.OfType<Greaves>();
-    public Character Character { get; } = new("Player");
-    public Enemy Enemy { get; } = new("Enemy");
 
     public async Task LoadAsync(string combatPath, string equipmentPath, CancellationToken cancellationToken)
     {
         logger.LogDebug("Loading context from {path}.", combatPath);
 
-        var fightCards = LoadCards<FightCard, FightCardMap>(combatPath);
-        FightDeck = new FightCardDeck(fightCards);
-        logger.LogDebug("Loaded {count} fight cards.", FightDeck.Size);
+        FightCards = LoadCards<FightCard, FightCardMap>(combatPath).ToList();
+        logger.LogDebug("Loaded {count} fight cards.", FightCards.Count);
 
-        var equipments = LoadCards<Equipment, EquipmentMap>(equipmentPath);
-        Equipments = equipments.Select(CastEquipment).ToList();
+        Equipments = LoadCards<Equipment, EquipmentMap>(equipmentPath).Select(CastEquipment).ToList();
         logger.LogDebug("Loaded {count} equipment cards.", Equipments.Count);
     }
 
@@ -44,8 +40,12 @@ internal class AppContext(ILogger<AppContext> logger) : IAppContext
     private static T[] LoadCards<T, TMap>(string path)
         where TMap : ClassMap
     {
+        var config = new CsvConfiguration(CultureInfo.InvariantCulture)
+        {
+            ShouldSkipRecord = args => args.Row.Parser.Record?.All(string.IsNullOrEmpty) ?? false
+        };
         using var reader = new StreamReader(path);
-        using var csv = new CsvReader(reader, CultureInfo.InvariantCulture);
+        using var csv = new CsvReader(reader, config);
 
         csv.Context.RegisterClassMap<TMap>();
         return csv.GetRecords<T>().ToArray();

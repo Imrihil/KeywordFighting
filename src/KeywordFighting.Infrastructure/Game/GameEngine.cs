@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace KeywordFighting.Game;
 
-internal class GameEngine(IAppContext context, ILogger<GameEngine> logger) : IGameEngine
+internal class GameEngine(IGameContext context, ILogger<GameEngine> logger) : IGameEngine
 {
     public bool IsWon { get; set; }
     public bool IsFinished { get; private set; }
@@ -129,14 +129,28 @@ internal class GameEngine(IAppContext context, ILogger<GameEngine> logger) : IGa
     }
 
     private string GetState() => GetDescription(context.Character) + Environment.NewLine + GetDescription(context.Enemy);
-    private string GetDescription(Character character) =>
+
+    private static string GetDescription(Character character) =>
         (character.HasInitiative ? "=> " : "   ") +
         $"{character.Name}, {character.Hand.FightsCount}"
         + (character.Hand.LightWound != null ? ".5" : "")
         + $"/{character.FullHandSize} PŻ"
         + (character.IsStunned ? ", ogłuszony" : "")
         + (character.CounterattackResistance ? ", odporny na kontratak" : "")
-        + (character.IsStrengthened ? ", obrażenia x2" : "");
+        + (character.IsStrengthened ? ", obrażenia x2" : "")
+        + (character.Weapon != Weapon.Default ? ", " + GetDescription(character.Weapon) : "")
+        + (character.Helmet != Helmet.Default ? ", " + GetDescription(character.Helmet) : "")
+        + (character.Armor != Armor.Default ? ", " + GetDescription(character.Armor) : "")
+        + (character.Bracers != Bracers.Default ? ", " + GetDescription(character.Bracers) : "")
+        + (character.Greaves != Greaves.Default ? ", " + GetDescription(character.Greaves) : "");
+
+    private static string GetDescription(Equipment equipment)
+    {
+        var advantages = equipment.Power.Advantages.Select(GetDescription).ToArray();
+        return $"{equipment.Name} ({equipment.Power.Min}"
+               + (advantages.Length > 0 ? $", {string.Join(", ", advantages)}" : "")
+               + ")";
+    }
 
     private string GetIntroduction() =>
         "Razem z przeciwnikiem powoli zbliżacie się do siebie, krążąc wokół placu, na którym się znaleźliście. Naprzemiennie wznosicie i opuszczacie Wasze bronie. Mierzycie się czujnym spojrzeniem."
@@ -145,14 +159,30 @@ internal class GameEngine(IAppContext context, ILogger<GameEngine> logger) : IGa
             : " Nie musisz długo czekać na rozwój sytuacji. Przeciwnik natychmiast do Ciebie doskakuje.");
 
     private string GetActionDescription() => context.Character.HasInitiative
-        ? GetPlayerAttack(context.Character) : GetPlayerDefense(context.Character, context.Enemy);
+        ? GetPlayerAttack(context.Character, context.Enemy) : GetPlayerDefense(context.Character, context.Enemy);
 
-    private static string GetPlayerAttack(Character character) =>
+    private static string GetPlayerAttack(Character character, Enemy enemy) =>
         "Wybierz atak:" + Environment.NewLine +
-        string.Join(Environment.NewLine, character.Hand.Fights.Select(GetAttackDescription));
+        string.Join(Environment.NewLine, character.Hand.Fights.Select((card, i) => GetAttackDescription(card, i, character, enemy)));
 
-    private static string GetAttackDescription(FightCard card, int i) =>
-        $"[{i}] {card.Attack.Name}: {card.Attack.Description} ({card.Attack.TargetRaw} [{GetChances(card.Attack.Effectiveness)}]: {GetResults(card.Attack)})";
+    private static string GetAttackDescription(FightCard card, int i, Character attacker, Character defender) =>
+        $"{GetAttackDescription(card, i)} [x{GetWeaponMultiplier(attacker.Weapon, defender.GetArmorByTarget(card.Attack.Target), card.Attack.Advantage)}]";
+
+    private static string GetAttackDescription(FightCard card, int i)
+    {
+        var advantages = card.Attack.Advantage.Advantages.Select(GetDescription).ToArray();
+        return $"[{i}] {card.Attack.Name}: {card.Attack.Description} ({card.Attack.TargetRaw}"
+               + (advantages.Length > 0 ? $", {string.Join("/", advantages)}" : "")
+               + $" [{GetChances(card.Attack.Effectiveness)}]: {GetResults(card.Attack)})";
+    }
+
+    private static string GetDescription(DamageType type) => type switch
+    {
+        DamageType.Bludgeoning => "miażdżone",
+        DamageType.Piercing => "kłute",
+        DamageType.Slashing => "cięte",
+        _ => "*"
+    };
 
     private static string GetChances(Effectiveness effectiveness, bool isDefense = false) =>
         $"{GetChance(effectiveness.Block)}{GetChance(effectiveness.Repulse)}{GetChance(effectiveness.Dodge)}{GetChance(effectiveness.Capture)}{GetChance((isDefense ? -1 : 1) * effectiveness.Counterattack ?? 0)}";
@@ -215,16 +245,16 @@ internal class GameEngine(IAppContext context, ILogger<GameEngine> logger) : IGa
             : ResolveAttack(enemy, enemyCard, character, characterCard);
     }
 
-    private string? ResolveAttack(Character attacker, FightCard characterCard, Character defender, FightCard enemyCard)
+    private string? ResolveAttack(Character attacker, FightCard attackerCard, Character defender, FightCard defenderCard)
     {
-        Enum.TryParse(characterCard.Attack.TargetRaw, out TargetEnum target);
+        Enum.TryParse(attackerCard.Attack.TargetRaw, out TargetEnum target);
         var attackMultiplier = (attacker.IsStrengthened ? 2 : 1)
-                               * GetWeaponMultiplier(attacker.Weapon, defender.GetArmorByTarget(target), characterCard.Attack.Advantage);
+                               * GetWeaponMultiplier(attacker.Weapon, defender.GetArmorByTarget(target), attackerCard.Attack.Advantage);
         var healingMultiplier = attacker.IsStrengthened ? 2 : 1;
         var counterattackMultiplier = (attacker.CounterattackResistance ? 0 : 1)
                                       * GetWeaponMultiplier(defender.Weapon, defender.GetArmorByTarget(target), null);
 
-        var outcome = characterCard.Attack.GetOutcome(enemyCard.Defense, attackMultiplier,
+        var outcome = attackerCard.Attack.GetOutcome(defenderCard.Defense, attackMultiplier,
             healingMultiplier, counterattackMultiplier, defender.IsStunned);
         switch (outcome)
         {
@@ -238,10 +268,10 @@ internal class GameEngine(IAppContext context, ILogger<GameEngine> logger) : IGa
         }
     }
 
-    private double GetWeaponMultiplier(Weapon weapon, Equipment armor, Power? attackAdvantage) =>
+    private static double GetWeaponMultiplier(Weapon weapon, Equipment armor, Power? attackAdvantage) =>
         Math.Pow(2, (int)(weapon.Power + (attackAdvantage ?? Power.Zero) - armor.Power).Max);
 
-    private string ResolveSuccessfulAttack(Character character, Character defender, SuccessfulAttackOutcome outcome)
+    private static string ResolveSuccessfulAttack(Character character, Character defender, SuccessfulAttackOutcome outcome)
     {
         defender.ApplyFailedDefense(outcome);
         outcome = character.ApplySuccessfulAttack(outcome);
@@ -265,7 +295,7 @@ internal class GameEngine(IAppContext context, ILogger<GameEngine> logger) : IGa
                    : "");
     }
 
-    private string GetSuccessfulAttackDescription(SuccessfulAttackOutcome outcome)
+    private static string GetSuccessfulAttackDescription(SuccessfulAttackOutcome outcome)
     {
         List<string> descriptions = [];
         if (outcome.Damage.SeriousWounds > 0 || outcome.Damage.LightWounds > 0)

@@ -4,10 +4,8 @@ namespace KeywordFighting;
 
 public interface IAppContext
 {
-    public FightCardDeck FightDeck { get; }
-    public List<Equipment> Equipments { get; }
-    public Character Character { get; }
-    public Enemy Enemy { get; }
+    IReadOnlyCollection<FightCard> FightCards { get; }
+    IReadOnlyCollection<Equipment> Equipments { get; }
 
-    public Task LoadAsync(string combatPath, string equipmentPath, CancellationToken cancellationToken);
+    Task LoadAsync(string combatPath, string equipmentPath, CancellationToken cancellationToken);
 }

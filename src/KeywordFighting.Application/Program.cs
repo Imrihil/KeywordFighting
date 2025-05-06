@@ -32,37 +32,62 @@ logger.LogInformation(" =================== NEW GAME =================== ");
 
 var appOptions = host.Services.GetRequiredService<IOptionsMonitor<AppOptions>>();
 var appContext = host.Services.GetRequiredService<IAppContext>();
-await appContext.LoadAsync(appOptions.CurrentValue.CloseCombatFilePath, 
+await appContext.LoadAsync(appOptions.CurrentValue.CloseCombatFilePath,
     appOptions.CurrentValue.EquipmentFilePath, cts.Token);
 
 Console.WriteLine("Gra rozpoczęta! Naciśnij ctrl+C żeby przerwać.");
 
-var engine = host.Services.GetRequiredService<IGameEngine>();
-string? action = null;
-while (!engine.IsFinished)
+var nextGame = true;
+while (nextGame)
 {
-    try
+    await using var scope = host.Services.CreateAsyncScope();
+    var engine = scope.ServiceProvider.GetRequiredService<IGameEngine>();
+    string? action = null;
+    while (!engine.IsFinished)
     {
-        var result = await engine.ContinueAsync(action, cts.Token);
-        if (result.IsSuccess)
+        try
         {
-            Console.Clear();
-            Console.WriteLine(result.Description);
-            action = Console.ReadLine();
+            var result = await engine.ContinueAsync(action, cts.Token);
+            if (result.IsSuccess)
+            {
+                Console.Clear();
+                Console.WriteLine(result.Description);
+                action = Console.ReadLine();
+            }
+            else if (result.Description != null)
+            {
+                Console.WriteLine(result.Description);
+                action = Console.ReadLine();
+            }
         }
-        else if (result.Description != null)
+        catch (Exception ex)
         {
-            Console.WriteLine(result.Description);
-            action = Console.ReadLine();
+            logger.LogCritical(ex, "An unexpected error occurred!");
+            Console.WriteLine(
+                "[Błąd] Wystąpił nieoczekiwany błąd, przepraszamy. Aby wyjaśnić sytuację, skontaktuj się z administratorem załączając plik logów.");
         }
     }
-    catch (Exception ex)
-    {
-        logger.LogCritical(ex, "An unexpected error occurred!");
-        Console.WriteLine("[Błąd] Wystąpił nieoczekiwany błąd, przepraszamy. Aby wyjaśnić sytuację, skontaktuj się z administratorem załączając plik logów.");
-    }
+
+    var message = "Walka skończona. " + (engine.IsWon ? "Przeciwnik został pokonany!" : "Gracz został pokonany.") + " Czy chcesz zagrać ponownie? [y/n]";
+    logger.LogInformation(message);
+    Console.WriteLine(message);
+    if (!ConsoleReadLineUntilBinaryDecision())
+        nextGame = false;
 }
 
-var message = "Walka skończona. " + (engine.IsWon ? "Przeciwnik został pokonany!" : "Gracz został pokonany.");
-logger.LogInformation(message);
-Console.WriteLine(message);
+Console.WriteLine("Gra skończona. Do zobaczenia później!");
+
+return;
+
+bool ConsoleReadLineUntilBinaryDecision()
+{
+    string? action;
+    do
+    {
+        action = Console.ReadLine();
+    } while (string.IsNullOrWhiteSpace(action)
+             || !(action.ToLower().StartsWith("t") || action.ToLower().StartsWith("y") || action.StartsWith("1")
+                  || action.ToLower().StartsWith("n") || action.StartsWith("0")));
+
+    return action.ToLower().StartsWith("t") || action.ToLower().StartsWith("y") || action.StartsWith("1");
+}

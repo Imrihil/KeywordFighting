@@ -7,6 +7,7 @@ public static class DependencyInjectionExtensions
 {
     public static IServiceCollection AddKeywordFightingInfrastructure(this IServiceCollection services) => services
         .AddSingleton<IAppContext, AppContext>()
-        .AddSingleton<IGameEngine, GameEngine>();
+        .AddScoped<IGameContext, GameContext>()
+        .AddScoped<IGameEngine, GameEngine>();
 
 }

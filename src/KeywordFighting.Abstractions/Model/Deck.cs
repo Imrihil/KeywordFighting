@@ -9,8 +9,9 @@ public class Deck<T>
 
     public readonly List<T> Discarded = new();
 
-    public Deck(T[] array)
+    public Deck(IEnumerable<T> enumerable)
     {
+        var array = enumerable.ToArray();
         Random.Shared.Shuffle(array);
         _cards = new Queue<T>(array);
     }
@@ -46,7 +47,7 @@ public class Deck<T>
     }
 }
 
-public class FightCardDeck(FightCard[] records) : Deck<FightCard>(records)
+public class FightCardDeck(IEnumerable<FightCard> records) : Deck<FightCard>(records)
 {
     public void Draw(Character character) =>
         character.AddCards(Draw(character.MissingCards));
