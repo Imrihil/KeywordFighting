@@ -106,8 +106,8 @@ internal class GameSetupEngine(IAppContext appContext, IGameContext gameContext,
 
         if (actionIndex is >= 0 and <= 3)
         {
-            gameContext.Enemy.Equip(_characterEquipmentProposition[actionIndex.Value]);
-            gameContext.Character.Equip(_enemyEquipment);
+            gameContext.Character.Equip(_characterEquipmentProposition[actionIndex.Value]);
+            gameContext.Enemy.Equip(_enemyEquipment);
 
             IsFinished = true;
             var message = "Wyposażenie wybrane. Jesteś gotowy do walki!";

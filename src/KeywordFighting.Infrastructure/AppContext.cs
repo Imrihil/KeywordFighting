@@ -25,11 +25,11 @@ internal class AppContext(ILogger<AppContext> logger) : IAppContext
     private Equipment CastEquipment(Equipment equipment) => equipment.Type.ToLower() switch
     {
         Weapon.TypeName => new Weapon(equipment.Name, equipment.Hands, equipment.Power, equipment.Cost),
-        Shield.TypeName => new Shield(equipment.Name, equipment.Hands, equipment.Power, equipment.Cost),
-        Helmet.TypeName => new Helmet(equipment.Name, equipment.Hands, equipment.Power, equipment.Cost),
-        Armor.TypeName => new Armor(equipment.Name, equipment.Hands, equipment.Power, equipment.Cost),
-        Bracers.TypeName => new Bracers(equipment.Name, equipment.Hands, equipment.Power, equipment.Cost),
-        Greaves.TypeName => new Greaves(equipment.Name, equipment.Hands, equipment.Power, equipment.Cost),
+        Shield.TypeName => new Shield(equipment.Name, equipment.Power, equipment.Cost),
+        Helmet.TypeName => new Helmet(equipment.Name, equipment.Power, equipment.Cost),
+        Armor.TypeName => new Armor(equipment.Name, equipment.Power, equipment.Cost),
+        Bracers.TypeName => new Bracers(equipment.Name, equipment.Power, equipment.Cost),
+        Greaves.TypeName => new Greaves(equipment.Name, equipment.Power, equipment.Cost),
         _ => equipment
     };
 

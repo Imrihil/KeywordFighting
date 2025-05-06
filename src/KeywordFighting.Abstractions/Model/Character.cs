@@ -35,7 +35,10 @@ public record Character
     public FailedAttackOutcome ApplyFailedAttack(FailedAttackOutcome outcome, Deck<FightCard> deck)
     {
         if (CounterattackResistance)
-            outcome = outcome with { CounterattackDamage = new Damage(0) };
+            outcome = outcome with
+            {
+                CounterattackDamage = new Damage(0)
+            };
 
         ApplyDamage(outcome.CounterattackDamage, deck);
 
@@ -53,7 +56,11 @@ public record Character
             return outcome;
 
         if (Hand.TryRemoveStun())
-            return new FailedAttackOutcome(false, new Damage(0));
+            return outcome with
+            {
+                IsInitiativeCaptured = false,
+                CounterattackDamage = new Damage(0)
+            };
 
         HasInitiative = true;
         return outcome;

@@ -29,6 +29,10 @@ public record Weapon : Equipment
     public Weapon(string name, short? hands, Power power, double cost)
         : base(TypeName, name, hands ?? 1, power, cost)
     { }
+
+    public Weapon(string name, short? hands, double bludgeoning, double piercing, double slashing, short counterattack, double cost = 0)
+        : base(TypeName, name, hands ?? 1, new Power(bludgeoning, piercing, slashing, counterattack), cost)
+    { }
 }
 
 public record Shield : Equipment
@@ -37,52 +41,67 @@ public record Shield : Equipment
     public static readonly Shield? Default = null;
 
     public Shield() { }
-    public Shield(string name, short? hands, Power power, double cost)
-        : base(TypeName, name, hands ?? 1, power, cost)
+    public Shield(string name, Power power, double cost)
+        : base(TypeName, name, 1, power, cost)
+    { }
+    public Shield(string name, double cost = 0)
+        : base(TypeName, name, 1, Power.Zero, cost)
     { }
 }
 
 public record Armor : Equipment
 {
     public const string TypeName = "armor";
-    public static readonly Armor Default = new("Nic", null, Power.Zero, 0);
+    public static readonly Armor Default = new("Nic", Power.Zero, 0);
 
     public Armor() { }
-    public Armor(string name, short? hands, Power power, double cost)
-        : base(TypeName, name, hands, power, cost)
+    public Armor(string name, Power power, double cost)
+        : base(TypeName, name, null, power, cost)
+    { }
+    public Armor(string name, short bludgeoning, short piercing, short slashing, double cost = 0)
+        : base(TypeName, name, null, new Power(bludgeoning, piercing, slashing), cost)
     { }
 }
 
 public record Helmet : Equipment
 {
     public const string TypeName = "helmet";
-    public static readonly Helmet Default = new("Nic", null, Power.Zero, 0);
+    public static readonly Helmet Default = new("Nic", Power.Zero, 0);
 
     public Helmet() { }
-    public Helmet(string name, short? hands, Power power, double cost)
-        : base(TypeName, name, hands, power, cost)
+    public Helmet(string name, Power power, double cost)
+        : base(TypeName, name, null, power, cost)
+    { }
+    public Helmet(string name, short bludgeoning, short piercing, short slashing, double cost = 0)
+        : base(TypeName, name, null, new Power(bludgeoning, piercing, slashing), cost)
     { }
 }
 
 public record Bracers : Equipment
 {
     public const string TypeName = "bracers";
-    public static readonly Bracers Default = new("Nic", null, Power.Zero, 0);
+    public static readonly Bracers Default = new("Nic", Power.Zero, 0);
 
     public Bracers() { }
-    public Bracers(string name, short? hands, Power power, double cost)
-        : base(TypeName, name, hands, power, cost)
+    public Bracers(string name, Power power, double cost)
+        : base(TypeName, name, null, power, cost)
+    { }
+    public Bracers(string name, short bludgeoning, short piercing, short slashing, double cost = 0)
+        : base(TypeName, name, null, new Power(bludgeoning, piercing, slashing), cost)
     { }
 }
 
 public record Greaves : Equipment
 {
     public const string TypeName = "greaves";
-    public static readonly Greaves Default = new("Nic", null, Power.Zero, 0);
+    public static readonly Greaves Default = new("Nic", Power.Zero, 0);
 
     public Greaves() { }
-    public Greaves(string name, short? hands, Power power, double cost)
-        : base(TypeName, name, hands, power, cost)
+    public Greaves(string name, Power power, double cost)
+        : base(TypeName, name, null, power, cost)
+    { }
+    public Greaves(string name, short bludgeoning, short piercing, short slashing, double cost = 0)
+        : base(TypeName, name, null, new Power(bludgeoning, piercing, slashing), cost)
     { }
 }
 
