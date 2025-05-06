@@ -6,6 +6,7 @@ public record Character
     public string Name { get; set; }
     public int FullHandSize { get; set; } = 4;
     public Weapon Weapon { get; set; } = Weapon.Default;
+    public Shield? Shield { get; set; } = Shield.Default;
     public Helmet Helmet { get; set; } = Helmet.Default;
     public Armor Armor { get; set; } = Armor.Default;
     public Bracers Bracers { get; set; } = Bracers.Default;
@@ -83,7 +84,7 @@ public record Character
         TargetEnum.Torso => Armor,
         TargetEnum.Hands => Bracers,
         TargetEnum.Legs => Greaves,
-        _ => new Equipment("armor", "Nic", Power.Zero, 0)
+        _ => Armor
     };
 
     public void DrawCards(Deck<FightCard> deck) =>
@@ -91,6 +92,32 @@ public record Character
 
     public void Discard(FightCard card, Deck<FightCard> deck) =>
         Hand.Discard(card, deck);
+
+    public void Equip(List<Equipment> equipments)
+    {
+        foreach (var equipment in equipments)
+            switch (equipment)
+            {
+                case Weapon weapon:
+                    Weapon = weapon;
+                    break;
+                case Shield shield:
+                    Shield = shield;
+                    break;
+                case Armor armor:
+                    Armor = armor;
+                    break;
+                case Helmet helmet:
+                    Helmet = helmet;
+                    break;
+                case Bracers bracers:
+                    Bracers = bracers;
+                    break;
+                case Greaves greaves:
+                    Greaves = greaves;
+                    break;
+            }
+    }
 }
 
 public record Enemy : Character

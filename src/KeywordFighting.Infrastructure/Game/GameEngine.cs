@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace KeywordFighting.Game;
 
-internal class GameEngine(IGameContext context, ILogger<GameEngine> logger) : IGameEngine
+internal class GameEngine(IGameContext context, ILogger<GameEngine> logger) : Engine, IGameEngine
 {
     public bool IsWon { get; set; }
     public bool IsFinished { get; private set; }
@@ -22,8 +22,9 @@ internal class GameEngine(IGameContext context, ILogger<GameEngine> logger) : IG
         if (cancellationToken.IsCancellationRequested)
         {
             IsFinished = true;
-            logger.LogInformation("Cancellation requested.");
-            return new ActionResult(false, null);
+            const string? message = "Walka anulowana.";
+            logger.LogInformation(message);
+            return new ActionResult(false, message);
         }
 
         if (!context.Character.HasInitiative && !context.Enemy.HasInitiative)
@@ -34,6 +35,7 @@ internal class GameEngine(IGameContext context, ILogger<GameEngine> logger) : IG
             if (_isInitialized)
             {
                 logger.LogInformation("Null action after initialization occurred.");
+                await Task.Delay(100, CancellationToken.None);
                 return new ActionResult(false, null);
             }
 
@@ -96,15 +98,6 @@ internal class GameEngine(IGameContext context, ILogger<GameEngine> logger) : IG
         return new ActionResult(true, nextMessage);
     }
 
-    private static int? GetIndex(string action)
-    {
-        foreach (var s in action.Split())
-            if (int.TryParse(s, out var idx))
-                return idx;
-
-        return null;
-    }
-
     private void RandomizeInitiative()
     {
         switch (Random.Shared.Next(2))
@@ -150,14 +143,6 @@ internal class GameEngine(IGameContext context, ILogger<GameEngine> logger) : IG
         + (character.CounterattackResistance ? ", odporny na kontratak" : "")
         + (character.IsStrengthened ? ", obrażenia x2" : "");
 
-    private static string GetDescription(Equipment equipment)
-    {
-        var advantages = equipment.Power.Advantages.Select(GetDescription).ToArray();
-        return $"{equipment.Name} ({equipment.Power.Min}"
-               + (advantages.Length > 0 ? $", {string.Join(", ", advantages)}" : "")
-               + ")";
-    }
-
     private string GetIntroduction() =>
         "Razem z przeciwnikiem powoli zbliżacie się do siebie, krążąc wokół placu, na którym się znaleźliście. Naprzemiennie wznosicie i opuszczacie Wasze bronie. Mierzycie się czujnym spojrzeniem."
         + (context.Character.HasInitiative
@@ -181,14 +166,6 @@ internal class GameEngine(IGameContext context, ILogger<GameEngine> logger) : IG
                + (advantages.Length > 0 ? $", {string.Join("/", advantages)}" : "")
                + $" [{GetChances(card.Attack.Effectiveness)}]: {GetResults(card.Attack)})";
     }
-
-    private static string GetDescription(DamageType type) => type switch
-    {
-        DamageType.Bludgeoning => "miażdżone",
-        DamageType.Piercing => "kłute",
-        DamageType.Slashing => "cięte",
-        _ => "*"
-    };
 
     private static string GetChances(Effectiveness effectiveness, bool isDefense = false) =>
         $"{GetChance(effectiveness.Block)}{GetChance(effectiveness.Repulse)}{GetChance(effectiveness.Dodge)}{GetChance(effectiveness.Capture)}{GetChance((isDefense ? -1 : 1) * effectiveness.Counterattack ?? 0)}";
@@ -258,10 +235,11 @@ internal class GameEngine(IGameContext context, ILogger<GameEngine> logger) : IG
                                * GetWeaponMultiplier(attacker.Weapon, defender.GetArmorByTarget(target), attackerCard.Attack.Advantage);
         var healingMultiplier = attacker.IsStrengthened ? 2 : 1;
         var counterattackMultiplier = (attacker.CounterattackResistance ? 0 : 1)
-                                      * GetWeaponMultiplier(defender.Weapon, defender.GetArmorByTarget(target), null);
+                                      * GetWeaponMultiplier(defender.Weapon.Power.Counterattack ?? 0, defender.GetArmorByTarget(TargetEnum.Torso));
 
         var outcome = attackerCard.Attack.GetOutcome(defenderCard.Defense, attackMultiplier,
-            healingMultiplier, counterattackMultiplier, defender.IsStunned);
+            healingMultiplier, counterattackMultiplier, defender.IsStunned, defender.Shield != null);
+        logger.LogDebug("{outcome}", outcome);
         switch (outcome)
         {
             case SuccessfulAttackOutcome successfulAttackOutcome:
@@ -276,6 +254,9 @@ internal class GameEngine(IGameContext context, ILogger<GameEngine> logger) : IG
 
     private static double GetWeaponMultiplier(Weapon weapon, Equipment armor, Power? attackAdvantage) =>
         Math.Pow(2, (int)(weapon.Power + (attackAdvantage ?? Power.Zero) - armor.Power).Max);
+
+    private static double GetWeaponMultiplier(double weaponPower, Equipment armor) =>
+        Math.Pow(2, (int)(weaponPower - armor.Power.Min));
 
     private string ResolveSuccessfulAttack(Character character, Character defender, SuccessfulAttackOutcome outcome)
     {

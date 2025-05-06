@@ -10,11 +10,7 @@ internal class AppContext(ILogger<AppContext> logger) : IAppContext
 {
     public IReadOnlyCollection<FightCard> FightCards { get; private set; } = new List<FightCard>();
     public IReadOnlyCollection<Equipment> Equipments { get; private set; } = new List<Equipment>();
-    public IEnumerable<Weapon> WeaponsList => Equipments.OfType<Weapon>();
-    public IEnumerable<Helmet> HelmetsList => Equipments.OfType<Helmet>();
-    public IEnumerable<Armor> ArmorsList => Equipments.OfType<Armor>();
-    public IEnumerable<Bracers> BracersList => Equipments.OfType<Bracers>();
-    public IEnumerable<Greaves> GreavesList => Equipments.OfType<Greaves>();
+    public IEnumerable<T> GetEquipment<T>() where T : Equipment => Equipments.OfType<T>();
 
     public async Task LoadAsync(string combatPath, string equipmentPath, CancellationToken cancellationToken)
     {
@@ -29,11 +25,12 @@ internal class AppContext(ILogger<AppContext> logger) : IAppContext
 
     private Equipment CastEquipment(Equipment equipment) => equipment.Type.ToLower() switch
     {
-        Weapon.TypeName => new Weapon(equipment.Name, equipment.Power, equipment.Cost),
-        Helmet.TypeName => new Helmet(equipment.Name, equipment.Power, equipment.Cost),
-        Armor.TypeName => new Armor(equipment.Name, equipment.Power, equipment.Cost),
-        Bracers.TypeName => new Bracers(equipment.Name, equipment.Power, equipment.Cost),
-        Greaves.TypeName => new Greaves(equipment.Name, equipment.Power, equipment.Cost),
+        Weapon.TypeName => new Weapon(equipment.Name, equipment.Hands, equipment.Power, equipment.Cost),
+        Shield.TypeName => new Shield(equipment.Name, equipment.Hands, equipment.Power, equipment.Cost),
+        Helmet.TypeName => new Helmet(equipment.Name, equipment.Hands, equipment.Power, equipment.Cost),
+        Armor.TypeName => new Armor(equipment.Name, equipment.Hands, equipment.Power, equipment.Cost),
+        Bracers.TypeName => new Bracers(equipment.Name, equipment.Hands, equipment.Power, equipment.Cost),
+        Greaves.TypeName => new Greaves(equipment.Name, equipment.Hands, equipment.Power, equipment.Cost),
         _ => equipment
     };
 
@@ -88,6 +85,7 @@ internal class AppContext(ILogger<AppContext> logger) : IAppContext
         {
             Map(m => m.Type).Name("typ");
             Map(m => m.Name).Name("nazwa");
+            Map(m => m.Hands).Name("ręce");
             Map(m => m.Power.Bludgeoning).Name("miażdżone");
             Map(m => m.Power.Piercing).Name("kłute");
             Map(m => m.Power.Slashing).Name("sieczne");

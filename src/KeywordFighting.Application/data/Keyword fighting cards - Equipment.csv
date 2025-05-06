@@ -1,47 +1,50 @@
-typ,nazwa,miażdżone,kłute,sieczne,kontra,koszt
-weapon,Ręce,0.5,0,0,1,0.0
-weapon,Nóż,0,0.5,0,1,2.7
-weapon,Sztylet,0,0.5,0.5,1,3.0
-weapon,Miecz treningowy,0.5,0,0.5,1,3.2
-weapon,Pałka,1.5,1,1,1,5.3
-weapon,Włócznia,1,1.5,1,2,6.3
-weapon,Krótki miecz,1,1,1.5,2,6.5
-weapon,Nadziak,2,2.5,2,2,11.8
-weapon,Młot,2.5,2,2,2,12.4
-weapon,Halabarda,2,2.5,2.5,2,13.0
-weapon,Szpada,2,2.5,2,3,14.8
-weapon,Włócznia,2,2.5,2,3,14.8
-weapon,Długi miecz,2,2,2.5,3,15.2
-weapon,Gizarma,3,3.5,3,3,27.4
-weapon,Buzdygan,3.5,3,3,3,28.9
-weapon,Glewia,3,3.5,3.5,3,30.4
-weapon,Rycerska szabla,3,3,3.5,4,35.5
-,,,,,,
-helmet,Nic,0,0,0,,0
-helmet,Kaptur,2,1,1,,0.8
-helmet,Kapelusz,2,1,1,,0.8
-helmet,Łebka,2,2,3,,1.5
-helmet,Kaptur kolczy,2,3,3,,1.9
-helmet,Kapalin,3,3,4,,3.0
-helmet,Armet,4,4,4,,4.8
-,,,,,,
-armor,Nic,0,0,0,,0
-armor,Koszula,2,1,1,,1.8
-armor,Przeszywanica,3,2,2,,3.6
-armor,Kolczuga,2,3,3,,4.5
-armor,Brygantyna,3,3,4,,7.2
-armor,Płytowy napierśnik,4,4,4,,11.4
-,,,,,,
-bracers,Nic,0,0,0,,0
-bracers,Rękawice,2,1,1,,1.4
-bracers,Skórzane karwasze,3,2,2,,2.7
-bracers,Rękawy kolcze,2,3,3,,3.4
-bracers,Rękawy lamelkowe,3,3,4,,5.4
-bracers,Płytowe karwasze,4,4,4,,8.6
-,,,,,,
-greaves,Nic,0,0,0,,0
-greaves,Kalesony,2,1,1,,1.1
-greaves,Garbowane spodnie,3,2,2,,2.3
-greaves,Spodnie kolcze,2,3,3,,2.9
-greaves,Spodnie lamelkowe,3,3,4,,4.6
-greaves,Płytowe nagolenice,4,4,4,,7.2
+typ,nazwa,ręce,miażdżone,kłute,sieczne,kontra,koszt
+weapon,Ręce,1,0.5,0,0,0,0.0
+weapon,Nóż,1,0,0.5,0,0,2.4
+weapon,Sztylet,1,0,0.5,0.5,1,3.4
+weapon,Miecz treningowy,1,0.5,0,0.5,1,3.5
+weapon,Topór,2,1,1,1.5,1,5.2
+weapon,Pałka,2,1.5,1,1,1,5.3
+weapon,Włócznia,2,1,1.5,1,2,6.3
+weapon,Oszczep,1,1,1.5,1,2,7.1
+weapon,Krótki miecz,1,1,1,1.5,2,7.2
+weapon,Halabarda,2,2,2.5,2.5,2,13.0
+weapon,Nadziak,1,2,2.5,2,2,13.1
+weapon,Młot,1,2.5,2,2,2,13.8
+weapon,Długi miecz,2,2,2,2.5,3,15.2
+weapon,Szpada,1,2,2.5,2,3,16.5
+weapon,Gizarma,2,3,3.5,3,3,27.4
+weapon,Buzdygan,2,3.5,3,3,3,28.9
+weapon,Glewia,2,3,3.5,3.5,3,30.4
+weapon,Rycerska szabla,1,3,3,3.5,4,39.4
+,,,,,,,
+shield,Tarcza,1,,,,,3.0
+,,,,,,,
+helmet,Nic,,0,0,0,,0
+helmet,Kaptur,,2,1,1,,0.8
+helmet,Kapelusz,,2,1,1,,0.8
+helmet,Łebka,,2,2,3,,1.5
+helmet,Kaptur kolczy,,2,3,3,,1.9
+helmet,Kapalin,,3,3,4,,3.0
+helmet,Armet,,4,4,4,,4.8
+,,,,,,,
+armor,Nic,,0,0,0,,0
+armor,Koszula,,2,1,1,,1.8
+armor,Przeszywanica,,3,2,2,,3.6
+armor,Kolczuga,,2,3,3,,4.5
+armor,Brygantyna,,3,3,4,,7.2
+armor,Płytowy napierśnik,,4,4,4,,11.4
+,,,,,,,
+bracers,Nic,,0,0,0,,0
+bracers,Rękawice,,2,1,1,,1.4
+bracers,Skórzane karwasze,,3,2,2,,2.7
+bracers,Rękawy kolcze,,2,3,3,,3.4
+bracers,Rękawy lamelkowe,,3,3,4,,5.4
+bracers,Płytowe karwasze,,4,4,4,,8.6
+,,,,,,,
+greaves,Nic,,0,0,0,,0
+greaves,Kalesony,,2,1,1,,1.1
+greaves,Garbowane spodnie,,3,2,2,,2.3
+greaves,Spodnie kolcze,,2,3,3,,2.9
+greaves,Spodnie lamelkowe,,3,3,4,,4.6
+greaves,Płytowe nagolenice,,4,4,4,,7.2

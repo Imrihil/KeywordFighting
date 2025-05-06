@@ -21,13 +21,13 @@ public record AttackStats
     public short? Strengthen { get; set; }
     public double? Healing { get; set; }
 
-    public AttackOutcome GetOutcome(DefenseStats defense, double attackMultiplier, double healingMultiplier, double counterattackMultiplier, bool wasTargetStunned)
+    public AttackOutcome GetOutcome(DefenseStats defense, double attackMultiplier, double healingMultiplier, double counterattackMultiplier, bool wasTargetStunned, bool defenderHasShield)
     {
         var outcome = Effectiveness * defense.Effectiveness;
         return outcome switch
         {
             > 0 => new FailedAttackOutcome(true,
-                new Damage(outcome * defense.Effectiveness.Counterattack ?? 0)),
+                new Damage(counterattackMultiplier * outcome * defense.Effectiveness.Counterattack ?? 0)),
             < 0 => new SuccessfulAttackOutcome(
                 new Damage(attackMultiplier * (
                     (-outcome * Damage ?? 0) +
@@ -36,7 +36,7 @@ public record AttackStats
                 CounterattackResistance > 0,
                 Strengthen > 0,
                 new Damage(healingMultiplier * (-outcome * Healing ?? 0))),
-            _ => new FailedAttackOutcome(false, new Damage(0))
+            _ => new FailedAttackOutcome(defenderHasShield, new Damage(0))
         };
     }
 }
