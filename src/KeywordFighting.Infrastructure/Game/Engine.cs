@@ -24,6 +24,7 @@ internal class Engine
         DamageType.Bludgeoning => "miażdżone",
         DamageType.Piercing => "kłute",
         DamageType.Slashing => "cięte",
+        DamageType.Counterattack => "kontratak",
         _ => "*"
     };
 }

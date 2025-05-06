@@ -100,11 +100,15 @@ public record Power
     public double Max => AllPowers.Max();
     public double Min => AllPowers.Min();
 
-    public IEnumerable<DamageType> Advantages => Math.Abs(Min - Max) < 0.0000001 ? [] : new List<DamageType?>([
-        Math.Abs((Bludgeoning ?? 0) - Max) < 0.0000001 ? DamageType.Bludgeoning : null,
-        Math.Abs((Piercing ?? 0) - Max) < 0.0000001 ? DamageType.Piercing : null,
-        Math.Abs((Slashing ?? 0) - Max) < 0.0000001 ? DamageType.Slashing : null
-    ]).OfType<DamageType>();
+    public IEnumerable<DamageType> Advantages => !(Math.Abs(Min - Max) < 0.0000001)
+        ? new List<DamageType?>([
+            (Bludgeoning ?? 0) > Min + 0.0000001 ? DamageType.Bludgeoning : null,
+            (Piercing ?? 0) > Min + 0.000000 ? DamageType.Piercing : null,
+            (Slashing ?? 0) > Min + 0.000000 ? DamageType.Slashing : null,
+            (Counterattack ?? 0) > Min + 0.000000 ? DamageType.Counterattack: null]).OfType<DamageType>()
+        : Counterattack > Min + 0.000001
+            ? [DamageType.Counterattack]
+            : [];
 
     public Power() { }
 
@@ -134,5 +138,6 @@ public enum DamageType
     Any,
     Bludgeoning,
     Piercing,
-    Slashing
+    Slashing,
+    Counterattack
 }
