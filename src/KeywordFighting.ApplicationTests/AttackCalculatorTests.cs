@@ -48,4 +48,38 @@ public class AttackCalculatorTests
         var outcome = _sut.GetWeaponMultiplier(weapon, attackAdvantage, armor);
         outcome.Should().Be(1);
     }
+
+    [Fact]
+    public void Should_ResolveCounterattack()
+    {
+        var defender = new Character
+        {
+            Weapon = new Weapon("Młot", 2, 2.5, 2, 2, 2)
+        };
+        var attacker = new Enemy
+        {
+            Weapon = new Weapon("Oszczep", 1, 1, 1.5, 1, 2),
+            Armor = new Armor("Brygantyna", 3, 3, 4)
+        };
+        var attackerCard = new FightCard
+        {
+            Attack = new AttackStats("Cios górny", TargetEnum.Hands, new Power(0.5, 0, 0.5), new Effectiveness(-1, 1, 1, 0, 1), 7)
+        };
+        var defenderCard = new FightCard
+        {
+            Defense = new DefenseStats("Finta", new Effectiveness(0, 0, 0, 0, 1))
+        };
+        var outcome = _sut.ResolveAttack(attacker, attackerCard, defender, defenderCard) as FailedAttackOutcome;
+        outcome.Should().NotBeNull();
+        outcome.CounterattackDamage.Count.Should().Be(0.5);
+    }
+
+    [Fact]
+    public void Should_GetCounterattackWeaponMultiplier()
+    {
+        var weapon = new Weapon("Młot", 2, 2.5, 2, 2, 2);
+        var armor = new Armor("Brygantyna", 3, 3, 4);
+        var outcome = _sut.GetWeaponMultiplier(weapon.Power.Counterattack!.Value, armor);
+        outcome.Should().Be(0.5);
+    }
 }

@@ -12,7 +12,7 @@ public record AttackStats
     public Effectiveness Effectiveness { get; set; } = new();
     public string HitDescription { get; set; }
     public string TargetRaw { get; set; }
-    public TargetEnum Target => Enum.TryParse(TargetRaw, out TargetEnum @enum) ? @enum : TargetEnum.Torso;
+    public TargetEnum Target => Enum.TryParse(TargetRaw, true, out TargetEnum @enum) ? @enum : TargetEnum.Torso;
     public Power Advantage { get; set; } = new();
     public double? Damage { get; set; }
     public short? Stun { get; set; }

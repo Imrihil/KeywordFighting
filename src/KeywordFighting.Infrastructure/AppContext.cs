@@ -22,7 +22,7 @@ internal class AppContext(ILogger<AppContext> logger) : IAppContext
         logger.LogDebug("Loaded {count} equipment cards.", Equipments.Count);
     }
 
-    private Equipment CastEquipment(Equipment equipment) => equipment.Type.ToLower() switch
+    private Equipment CastEquipment(Equipment equipment) => equipment.TypeRaw.ToLower() switch
     {
         Weapon.TypeName => new Weapon(equipment.Name, equipment.Hands, equipment.Power, equipment.Cost),
         Shield.TypeName => new Shield(equipment.Name, equipment.Power, equipment.Cost),
@@ -82,7 +82,7 @@ internal class AppContext(ILogger<AppContext> logger) : IAppContext
     {
         public EquipmentMap()
         {
-            Map(m => m.Type).Name("typ");
+            Map(m => m.TypeRaw).Name("typ");
             Map(m => m.Name).Name("nazwa");
             Map(m => m.Hands).Name("ręce");
             Map(m => m.Power.Bludgeoning).Name("miażdżone");

@@ -1,16 +1,17 @@
 ﻿namespace KeywordFighting.Model;
 public record Equipment
 {
-    public string Type { get; set; }
+    public string TypeRaw { get; set; }
+    public EquipmentTypeEnum Type => Enum.TryParse(TypeRaw, true, out EquipmentTypeEnum @enum) ? @enum : EquipmentTypeEnum.None;
     public string Name { get; set; }
     public short? Hands { get; set; }
     public Power Power { get; set; } = new();
     public double Cost { get; set; }
 
     public Equipment() { }
-    public Equipment(string type, string name, short? hands, Power power, double cost)
+    public Equipment(string typeRaw, string name, short? hands, Power power, double cost)
     {
-        Type = type;
+        TypeRaw = typeRaw;
         Name = name;
         Hands = hands;
         Power = power;
@@ -158,4 +159,15 @@ public enum DamageType
     Piercing,
     Slashing,
     Counterattack
+}
+
+public enum EquipmentTypeEnum
+{
+    None,
+    Weapon,
+    Shield,
+    Armor,
+    Helmet,
+    Bracers,
+    Greaves
 }

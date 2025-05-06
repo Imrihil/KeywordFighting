@@ -86,9 +86,9 @@ internal class GameSetupEngine(IAppContext appContext, IGameContext gameContext,
             if (actionIndex is >= 0 and <= 4)
             {
                 _enemyGold = _characterGold.Value * Math.Pow(2, (double)actionIndex.Value / 2 - 1);
-                _enemyEquipment = GenerateEquipment(_enemyGold.Value).ToList();
+                _enemyEquipment = GenerateEquipment(_enemyGold.Value).OrderBy(equipment => equipment.Type).ToList();
                 for (var i = 0; i < 4; i++)
-                    _characterEquipmentProposition.Add(GenerateEquipment(_characterGold.Value).ToList());
+                    _characterEquipmentProposition.Add(GenerateEquipment(_characterGold.Value).OrderBy(equipment => equipment.Type).ToList());
 
                 var message = $"Przeciwnik posiada {GetDescription(_enemyEquipment)} warte {GetCost(_enemyEquipment):F1} sztuk złota."
                               + Environment.NewLine + "W który zestaw ekwipunku chcesz się wyposażyć?"
@@ -136,7 +136,7 @@ internal class GameSetupEngine(IAppContext appContext, IGameContext gameContext,
             yield return equipment;
         }
 
-        var array = Enumerable.Range(0, 4 + (equipment?.Hands == 2 && Random.Shared.Next(0, 2) == 0 ? 1 : 0)).ToArray();
+        var array = Enumerable.Range(0, 4 + 2 - (equipment?.Hands ?? 1)).ToArray();
         Random.Shared.Shuffle(array);
 
         foreach (var number in array[..^1])

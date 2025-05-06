@@ -129,8 +129,9 @@ internal class GameEngine(IGameContext context, IAttackCalculator calculator, IL
     private static string GetFullDescription(Character character) =>
         GetDescription(character)
         + (character.Weapon != Weapon.Default ? ", " + GetDescription(character.Weapon) : "")
-        + (character.Helmet != Helmet.Default ? ", " + GetDescription(character.Helmet) : "")
+        + (character.Shield != Shield.Default && character.Shield != null ? ", " + GetDescription(character.Shield) : "")
         + (character.Armor != Armor.Default ? ", " + GetDescription(character.Armor) : "")
+        + (character.Helmet != Helmet.Default ? ", " + GetDescription(character.Helmet) : "")
         + (character.Bracers != Bracers.Default ? ", " + GetDescription(character.Bracers) : "")
         + (character.Greaves != Greaves.Default ? ", " + GetDescription(character.Greaves) : "");
 

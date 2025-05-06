@@ -6,12 +6,11 @@ internal class AttackCalculator(ILogger<AttackCalculator> logger) : IAttackCalcu
 {
     public AttackOutcome ResolveAttack(Character attacker, FightCard attackerCard, Character defender, FightCard defenderCard)
     {
-        Enum.TryParse(attackerCard.Attack.TargetRaw, out TargetEnum target);
         var attackMultiplier = (attacker.IsStrengthened ? 2 : 1)
-                               * GetWeaponMultiplier(attacker.Weapon, attackerCard.Attack.Advantage, defender.GetArmorByTarget(target));
+                               * GetWeaponMultiplier(attacker.Weapon, attackerCard.Attack.Advantage, defender.GetArmorByTarget(attackerCard.Attack.Target));
         var healingMultiplier = attacker.IsStrengthened ? 2 : 1;
         var counterattackMultiplier = (attacker.CounterattackResistance ? 0 : 1)
-                                      * GetWeaponMultiplier(defender.Weapon.Power.Counterattack ?? 0, defender.GetArmorByTarget(TargetEnum.Torso));
+                                      * GetWeaponMultiplier(defender.Weapon.Power.Counterattack ?? 0, attacker.GetArmorByTarget(TargetEnum.Torso));
 
         return attackerCard.Attack.GetOutcome(attacker, defender, defenderCard.Defense, attackMultiplier,
             healingMultiplier, counterattackMultiplier, defender.IsStunned, defender.Shield != null);
