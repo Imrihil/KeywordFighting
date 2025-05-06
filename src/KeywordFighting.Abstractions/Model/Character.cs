@@ -16,15 +16,14 @@ public record Character
 
     public bool CounterattackResistance { get; set; }
     public bool IsStrengthened { get; set; }
-    public bool IsStunned => Hand.OfType<StunCard>().Any();
+    public bool IsStunned => Hand.Stun != null;
     public bool HasInitiative { get; set; }
     public bool IsConscious => Hand.WoundsCount < FullHandSize;
+    public double Health => Math.Max(0, FullHandSize - Hand.WoundsCount + (Hand.LightWound != null ? 0.5 : 0));
 
     public Character() => Name = $"Unknown {++_id}";
 
     public Character(string name) => Name = name;
-
-    public void AddCards(IEnumerable<FightCard> cards) => Hand.AddRange(cards);
 
     public SuccessfulAttackOutcome ApplySuccessfulAttack(SuccessfulAttackOutcome outcome)
     {
@@ -33,12 +32,12 @@ public record Character
         return outcome with { Healing = Hand.Heal(outcome) };
     }
 
-    public FailedAttackOutcome ApplyFailedAttack(FailedAttackOutcome outcome)
+    public FailedAttackOutcome ApplyFailedAttack(FailedAttackOutcome outcome, Deck<FightCard> deck)
     {
         if (CounterattackResistance)
             outcome = outcome with { CounterattackDamage = new Damage(0) };
 
-        ApplyDamage(outcome.CounterattackDamage);
+        ApplyDamage(outcome.CounterattackDamage, deck);
 
         IsStrengthened = false;
         CounterattackResistance = false;
@@ -53,49 +52,29 @@ public record Character
         if (!outcome.IsInitiativeCaptured)
             return outcome;
 
-        var stun = Hand.Stun;
-        if (stun != null)
-        {
-            Hand.Remove(stun);
+        if (Hand.TryRemoveStun())
             return new FailedAttackOutcome(false, new Damage(0));
-        }
 
         HasInitiative = true;
         return outcome;
     }
 
-    public void ApplyFailedDefense(SuccessfulAttackOutcome outcome)
+    public void ApplyFailedDefense(SuccessfulAttackOutcome outcome, Deck<FightCard> deck)
     {
-        ApplyDamage(outcome.Damage);
+        ApplyDamage(outcome.Damage, deck);
         if (outcome.IsStunning && !IsStunned)
-            Hand.Add(new StunCard());
+            Hand.AddStun();
     }
 
-    private void ApplyDamage(Damage damage)
+    private void ApplyDamage(Damage damage, Deck<FightCard> deck)
     {
         for (var i = 0; i < damage.SeriousWounds; i++)
-            Hand.Add(new SeriousWoundCard());
+            Hand.AddSeriousWound();
 
         for (var i = 0; i < damage.LightWounds; i++)
-        {
-            var lightWound = Hand.LightWound;
-            if (lightWound == null)
-                Hand.Add(new LightWoundCard());
-            else
-            {
-                Hand.Remove(lightWound);
-                Hand.Add(new SeriousWoundCard());
-            }
-        }
+            Hand.AddLightWound();
 
-        var remainingFightCard = Hand.FightsCount;
-        while (Hand.Count > FullHandSize && remainingFightCard > 0)
-        {
-            var idx = Random.Shared.Next(0, remainingFightCard);
-            var fightCardToDiscard = Hand.Fights.Skip(idx).First();
-            Hand.Remove(fightCardToDiscard);
-            --remainingFightCard;
-        }
+        Hand.DiscardRandom(Hand.Count - FullHandSize, deck);
     }
 
     public Equipment GetArmorByTarget(TargetEnum target) => target switch
@@ -106,6 +85,12 @@ public record Character
         TargetEnum.Legs => Greaves,
         _ => new Equipment("armor", "Nic", Power.Zero, 0)
     };
+
+    public void DrawCards(Deck<FightCard> deck) =>
+        Hand.Draw(deck, MissingCards);
+
+    public void Discard(FightCard card, Deck<FightCard> deck) =>
+        Hand.Discard(card, deck);
 }
 
 public record Enemy : Character
@@ -116,29 +101,81 @@ public record Enemy : Character
     public Enemy(string name) : base(name) { }
 }
 
-public class Hand() : List<Card>
+public class Hand
 {
-    public IEnumerable<FightCard> Fights => this.OfType<FightCard>();
+    public int Count => _cards.Count;
+
+    public IEnumerable<FightCard> Fights => _cards.OfType<FightCard>();
     public int FightsCount => Fights.Count();
 
-    public IEnumerable<WoundCard> Wounds => this.OfType<WoundCard>();
+    public IEnumerable<WoundCard> Wounds => _cards.OfType<WoundCard>();
     public int WoundsCount => Wounds.Count();
 
-    public LightWoundCard? LightWound => this.OfType<LightWoundCard>().FirstOrDefault();
-    public StunCard? Stun => this.OfType<StunCard>().FirstOrDefault();
+    public LightWoundCard? LightWound => _cards.OfType<LightWoundCard>().FirstOrDefault();
+    public StunCard? Stun => _cards.OfType<StunCard>().FirstOrDefault();
 
     public Damage Heal(SuccessfulAttackOutcome outcome)
     {
         var healedSeriousWounds = Wounds.Take(outcome.Healing.SeriousWounds).ToArray();
         foreach (var seriousWound in healedSeriousWounds)
-            Remove(seriousWound);
+            _cards.Remove(seriousWound);
 
         var lightWoundCard = LightWound;
         if (lightWoundCard == null || outcome.Healing.LightWounds == 0)
             return new Damage(healedSeriousWounds.Length);
 
-        Remove(lightWoundCard);
+        _cards.Remove(lightWoundCard);
         return new Damage(healedSeriousWounds.Length + 0.5);
+    }
 
+    private readonly List<Card> _cards = [];
+
+    public void Draw(Deck<FightCard> deck, int count) =>
+        _cards.AddRange(deck.Draw(count));
+
+    public void Discard(FightCard card, Deck<FightCard> deck)
+    {
+        if (_cards.Remove(card))
+            deck.Discard(card);
+    }
+
+    public void DiscardRandom(int count, Deck<FightCard> deck)
+    {
+        var remainingFightCard = FightsCount;
+        for (var i = 0; i < count && remainingFightCard > 0; ++i)
+        {
+            var idx = Random.Shared.Next(0, remainingFightCard);
+            var card = Fights.Skip(idx).First();
+            Discard(card, deck);
+            --remainingFightCard;
+        }
+    }
+
+    public bool TryRemoveStun()
+    {
+        var stun = Stun;
+        if (stun == null)
+            return false;
+
+        _cards.Remove(stun);
+        return true;
+    }
+
+    public void AddStun() =>
+        _cards.Add(new StunCard());
+
+    public void AddSeriousWound() =>
+        _cards.Add(new SeriousWoundCard());
+
+    public void AddLightWound()
+    {
+        var lightWound = LightWound;
+        if (lightWound == null)
+            _cards.Add(new LightWoundCard());
+        else
+        {
+            _cards.Remove(lightWound);
+            AddSeriousWound();
+        }
     }
 }

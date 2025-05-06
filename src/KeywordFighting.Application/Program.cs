@@ -51,7 +51,8 @@ while (nextGame)
     var gameEngine = scope.ServiceProvider.GetRequiredService<IGameEngine>();
     await RunEngineLoop(gameEngine, cts.Token);
 
-    var message = "Czy chcesz zagrać ponownie? [y/n]";
+    var message = (cts.Token.IsCancellationRequested ? "Gra przerwana. " : "")
+        + "Czy chcesz zagrać ponownie? [y/n]";
     logger.LogInformation(message);
     Console.WriteLine(message);
     if (!ConsoleReadLineUntilBinaryDecision())
@@ -78,22 +79,19 @@ bool ConsoleReadLineUntilBinaryDecision()
 async Task RunEngineLoop(IEngine gameEngine, CancellationToken cancellationToken)
 {
     string? action = null;
-    while (!gameEngine.IsFinished)
+    while (!gameEngine.IsFinished && !cancellationToken.IsCancellationRequested)
     {
         try
         {
             var result = await gameEngine.ContinueAsync(action, cancellationToken);
             if (result.IsSuccess)
-            {
                 Console.Clear();
+
+            if (result.Description != null)
                 Console.WriteLine(result.Description);
+
+            if (!gameEngine.IsFinished && !cancellationToken.IsCancellationRequested)
                 action = Console.ReadLine();
-            }
-            else if (result.Description != null)
-            {
-                Console.WriteLine(result.Description);
-                action = Console.ReadLine();
-            }
         }
         catch (Exception ex)
         {

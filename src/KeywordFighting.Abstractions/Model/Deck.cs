@@ -7,7 +7,7 @@ public class Deck<T>
 
     private readonly Queue<T> _cards;
 
-    public readonly List<T> Discarded = new();
+    protected readonly List<T> Discarded = [];
 
     public Deck(IEnumerable<T> enumerable)
     {
@@ -16,7 +16,7 @@ public class Deck<T>
         _cards = new Queue<T>(array);
     }
 
-    protected IEnumerable<T> Draw(int count)
+    public IEnumerable<T> Draw(int count)
     {
         while (--count >= 0)
         {
@@ -25,6 +25,9 @@ public class Deck<T>
                 yield return item;
         }
     }
+
+    public void Discard(T card) =>
+        Discarded.Add(card);
 
     private T? DrawNext()
     {
@@ -45,10 +48,4 @@ public class Deck<T>
         foreach (var item in array)
             _cards.Enqueue(item);
     }
-}
-
-public class FightCardDeck(IEnumerable<FightCard> records) : Deck<FightCard>(records)
-{
-    public void Draw(Character character) =>
-        character.AddCards(Draw(character.MissingCards));
 }

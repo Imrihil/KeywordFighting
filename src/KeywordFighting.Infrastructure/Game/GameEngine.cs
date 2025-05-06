@@ -122,27 +122,33 @@ internal class GameEngine(IGameContext context, ILogger<GameEngine> logger) : IG
 
     private void DrawCards()
     {
-        logger.LogDebug("Character draw {count} missing cards.", context.Character.MissingCards);
-        context.FightDeck.Draw(context.Character);
-        logger.LogDebug("Enemy draw {count} missing cards.", context.Enemy.MissingCards);
-        context.FightDeck.Draw(context.Enemy);
+        DrawCards(context.Character);
+        DrawCards(context.Enemy);
     }
 
-    private string GetState() => GetDescription(context.Character) + Environment.NewLine + GetDescription(context.Enemy);
+    private void DrawCards(Character character)
+    {
+        logger.LogDebug("{character} draw {count} missing cards (wounds: {wounds}, stun: {stun}).", character.Name, character.MissingCards, character.Hand.WoundsCount - (character.Hand.LightWound != null ? 0.5 : 0), character.Hand.Stun != null ? 1 : 0);
+        character.DrawCards(context.FightDeck);
+    }
 
-    private static string GetDescription(Character character) =>
-        (character.HasInitiative ? "=> " : "   ") +
-        $"{character.Name}, {character.Hand.FightsCount}"
-        + (character.Hand.LightWound != null ? ".5" : "")
-        + $"/{character.FullHandSize} PŻ"
-        + (character.IsStunned ? ", ogłuszony" : "")
-        + (character.CounterattackResistance ? ", odporny na kontratak" : "")
-        + (character.IsStrengthened ? ", obrażenia x2" : "")
+    private string GetState() => GetFullDescription(context.Character) + Environment.NewLine + GetFullDescription(context.Enemy);
+
+    private static string GetFullDescription(Character character) =>
+        GetDescription(character)
         + (character.Weapon != Weapon.Default ? ", " + GetDescription(character.Weapon) : "")
         + (character.Helmet != Helmet.Default ? ", " + GetDescription(character.Helmet) : "")
         + (character.Armor != Armor.Default ? ", " + GetDescription(character.Armor) : "")
         + (character.Bracers != Bracers.Default ? ", " + GetDescription(character.Bracers) : "")
         + (character.Greaves != Greaves.Default ? ", " + GetDescription(character.Greaves) : "");
+
+    private static string GetDescription(Character character) =>
+        (character.HasInitiative ? "=> " : "   ") +
+        $"{character.Name}, {character.Health}"
+        + $"/{character.FullHandSize} PŻ"
+        + (character.IsStunned ? ", ogłuszony" : "")
+        + (character.CounterattackResistance ? ", odporny na kontratak" : "")
+        + (character.IsStrengthened ? ", obrażenia x2" : "");
 
     private static string GetDescription(Equipment equipment)
     {
@@ -237,8 +243,8 @@ internal class GameEngine(IGameContext context, ILogger<GameEngine> logger) : IG
             ? GetAttackDescription(enemyCard, 0)
             : GetDefenseDescription(enemyCard, 0));
 
-        character.Hand.Remove(characterCard);
-        enemy.Hand.Remove(enemyCard);
+        character.Discard(characterCard, context.FightDeck);
+        enemy.Discard(enemyCard, context.FightDeck);
 
         return character.HasInitiative
             ? ResolveAttack(character, characterCard, enemy, enemyCard)
@@ -271,20 +277,20 @@ internal class GameEngine(IGameContext context, ILogger<GameEngine> logger) : IG
     private static double GetWeaponMultiplier(Weapon weapon, Equipment armor, Power? attackAdvantage) =>
         Math.Pow(2, (int)(weapon.Power + (attackAdvantage ?? Power.Zero) - armor.Power).Max);
 
-    private static string ResolveSuccessfulAttack(Character character, Character defender, SuccessfulAttackOutcome outcome)
+    private string ResolveSuccessfulAttack(Character character, Character defender, SuccessfulAttackOutcome outcome)
     {
-        defender.ApplyFailedDefense(outcome);
+        defender.ApplyFailedDefense(outcome, context.FightDeck);
         outcome = character.ApplySuccessfulAttack(outcome);
         return GetSuccessfulAttackDescription(outcome);
     }
 
-    private static string ResolveFailedAttack(Character character, Character defender, FailedAttackOutcome outcome)
+    private string ResolveFailedAttack(Character character, Character defender, FailedAttackOutcome outcome)
     {
         if (!outcome.IsInitiativeCaptured)
             return "Nie udało się przełamać obrony przeciwnika, jednak inicjatywa nadal jest po stronie atakującego.";
 
         outcome = defender.ApplySuccessfulDefense(outcome);
-        outcome = character.ApplyFailedAttack(outcome);
+        outcome = character.ApplyFailedAttack(outcome, context.FightDeck);
 
         if (!outcome.IsInitiativeCaptured)
             return "Zaatakowany był w stanie uniknąć ciosów i otrząsnąć się z ogłuszenia.";

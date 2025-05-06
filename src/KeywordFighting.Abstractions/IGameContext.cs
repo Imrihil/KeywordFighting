@@ -4,7 +4,7 @@ namespace KeywordFighting;
 
 public interface IGameContext
 {
-    FightCardDeck FightDeck { get; }
+    Deck<FightCard> FightDeck { get; }
     Character Character { get; }
     Enemy Enemy { get; }
 }
