@@ -1,10 +1,16 @@
 ﻿namespace KeywordFighting;
 
-public interface IGameEngine
+public interface IEngine
 {
     bool IsFinished { get; }
-    bool IsWon { get; set; }
     Task<ActionResult> ContinueAsync(string? action, CancellationToken cancellationToken);
+}
+
+public interface IGameSetupEngine : IEngine;
+
+public interface IGameEngine : IEngine
+{
+    bool IsWon { get; set; }
 }
 
 public record ActionResult(bool IsSuccess, string? Description);
