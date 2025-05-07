@@ -27,7 +27,7 @@ internal class AttackCalculator(ILogger<AttackCalculator> logger) : IAttackCalcu
                 return ResolveFailedAttack(failedAttackOutcome, deck);
             default:
                 logger.LogError("Unknown attack outcome type: {type}.", outcome.GetType().FullName);
-                return null;
+                return "[Błąd] Nieznany typ rezultatu ataku!";
         }
     }
 
@@ -37,14 +37,14 @@ internal class AttackCalculator(ILogger<AttackCalculator> logger) : IAttackCalcu
     public double GetWeaponMultiplier(double weaponPower, Equipment armor) =>
         Math.Pow(2, (int)Math.Floor(weaponPower - armor.Power.Min));
 
-    private string ResolveSuccessfulAttack(SuccessfulAttackOutcome outcome, Deck<FightCard> deck)
+    private static string ResolveSuccessfulAttack(SuccessfulAttackOutcome outcome, Deck<FightCard> deck)
     {
         outcome.Defender.ApplyFailedDefense(outcome, deck);
         outcome = outcome.Attacker.ApplySuccessfulAttack(outcome);
         return GetSuccessfulAttackDescription(outcome);
     }
 
-    private string ResolveFailedAttack(FailedAttackOutcome outcome, Deck<FightCard> deck)
+    private static string ResolveFailedAttack(FailedAttackOutcome outcome, Deck<FightCard> deck)
     {
         if (!outcome.IsInitiativeCaptured)
             return "Nie udało się przełamać obrony przeciwnika, jednak inicjatywa nadal jest po stronie atakującego.";
