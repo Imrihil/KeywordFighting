@@ -1,8 +1,9 @@
 ﻿using KeywordFighting.Model;
 using Microsoft.Extensions.Logging;
+using System.Text.Json;
 
 namespace KeywordFighting;
-internal class GameEngine(IGameContext context, IAttackCalculator calculator, ILogger<GameEngine> logger) : Engine, IGameEngine
+internal class GameEngine(IGameContext context, ILogger<GameEngine> logger) : Engine, IGameEngine
 {
     public bool IsWon { get; set; }
     public bool IsFinished { get; private set; }
@@ -140,8 +141,8 @@ internal class GameEngine(IGameContext context, IAttackCalculator calculator, IL
         $"{character.Name}, {character.Health}"
         + $"/{character.FullHandSize} PŻ"
         + (character.IsStunned ? ", ogłuszony" : "")
-        + (character.CounterattackResistance ? ", odporny na kontratak" : "")
-        + (character.IsStrengthened ? ", obrażenia x2" : "");
+        + (character.CounterattackResistance > 0 ? ", odporny na kontratak" : "")
+        + (character.Strengthened > 0 ? ", obrażenia x2" : "");
 
     private string GetIntroduction() =>
         "Razem z przeciwnikiem powoli zbliżacie się do siebie, krążąc wokół placu, na którym się znaleźliście. Naprzemiennie wznosicie i opuszczacie Wasze bronie. Mierzycie się czujnym spojrzeniem."
@@ -157,7 +158,7 @@ internal class GameEngine(IGameContext context, IAttackCalculator calculator, IL
         string.Join(Environment.NewLine, character.Hand.Fights.Select((card, i) => GetAttackDescription(card, i, character, enemy)));
 
     private string GetAttackDescription(FightCard card, int i, Character attacker, Character defender) =>
-        $"{GetAttackDescription(card, i)} [x{calculator.GetWeaponMultiplier(attacker.Weapon, card.Attack.Advantage, defender.GetArmorByTarget(card.Attack.Target))}]";
+        $"{GetAttackDescription(card, i)} [x{attacker.Weapon.GetMultiplier(card.Attack.Advantage, defender.GetArmorByTarget(card.Attack.Target))}]";
 
     private static string GetAttackDescription(FightCard card, int i)
     {
@@ -220,13 +221,17 @@ internal class GameEngine(IGameContext context, IAttackCalculator calculator, IL
             ? GetAttackDescription(enemyCard, 0)
             : GetDefenseDescription(enemyCard, 0));
 
+        //logger.LogTrace(JsonSerializer.Serialize(context, SerializationConstants.Options));
+
         character.Discard(characterCard, context.FightDeck);
         enemy.Discard(enemyCard, context.FightDeck);
 
         var outcome = character.HasInitiative
-            ? calculator.ResolveAttack(character, characterCard, enemy, enemyCard)
-            : calculator.ResolveAttack(enemy, enemyCard, character, characterCard);
+            ? characterCard.Attack.GetOutcome(character, enemy, enemyCard.Defense)
+            : enemyCard.Attack.GetOutcome(enemy, character, characterCard.Defense);
 
-        return calculator.ApplyAttackResults(outcome, context.FightDeck);
+        logger.LogDebug("{outcome}", outcome);
+
+        return outcome.ApplyResults(context.FightDeck);
     }
 }

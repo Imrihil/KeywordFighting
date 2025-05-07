@@ -1,9 +1,20 @@
-﻿namespace KeywordFighting.Model;
+﻿using System.Text.Json.Serialization;
+
+namespace KeywordFighting.Model;
 public record Character
 {
     private static ulong _id;
     public string Name { get; set; }
     public int FullHandSize { get; set; } = 4;
+    public bool HasInitiative { get; set; }
+    public int CounterattackResistance { get; set; }
+    public int Strengthened { get; set; }
+
+    public int MissingCards => FullHandSize - Hand.Count;
+    public bool IsStunned => Hand.Stun != null;
+    public bool IsConscious => Hand.WoundsCount < FullHandSize;
+    public double Health => Math.Max(0, FullHandSize - Hand.WoundsCount + (Hand.LightWound != null ? 0.5 : 0));
+
     public Weapon Weapon { get; set; } = Weapon.Default;
     public Shield? Shield { get; set; } = Shield.Default;
     public Helmet Helmet { get; set; } = Helmet.Default;
@@ -12,29 +23,20 @@ public record Character
     public Greaves Greaves { get; set; } = Greaves.Default;
 
     public Hand Hand { get; set; } = new();
-    public int MissingCards => FullHandSize - Hand.Count;
-
-    public bool CounterattackResistance { get; set; }
-    public bool IsStrengthened { get; set; }
-    public bool IsStunned => Hand.Stun != null;
-    public bool HasInitiative { get; set; }
-    public bool IsConscious => Hand.WoundsCount < FullHandSize;
-    public double Health => Math.Max(0, FullHandSize - Hand.WoundsCount + (Hand.LightWound != null ? 0.5 : 0));
-
+    
     public Character() => Name = $"Unknown {++_id}";
-
     public Character(string name) => Name = name;
 
     public SuccessfulAttackOutcome ApplySuccessfulAttack(SuccessfulAttackOutcome outcome)
     {
-        IsStrengthened = outcome.IsStrengthening;
-        CounterattackResistance = outcome.AddCounterattackResistance;
+        Strengthened = Math.Max(0, Strengthened + outcome.Strengthening - 1);
+        CounterattackResistance = Math.Max(0, CounterattackResistance + outcome.CounterattackResistance - 1);
         return outcome with { Healing = Hand.Heal(outcome) };
     }
 
     public FailedAttackOutcome ApplyFailedAttack(FailedAttackOutcome outcome, Deck<FightCard> deck)
     {
-        if (CounterattackResistance)
+        if (CounterattackResistance > 0)
             outcome = outcome with
             {
                 CounterattackDamage = new Damage(0)
@@ -42,10 +44,17 @@ public record Character
 
         ApplyDamage(outcome.CounterattackDamage, deck);
 
-        IsStrengthened = false;
-        CounterattackResistance = false;
         if (outcome.IsInitiativeCaptured)
+        {
             HasInitiative = false;
+            Strengthened = 0;
+            CounterattackResistance = 0;
+        }
+        else
+        {
+            Strengthened = Math.Max(0, Strengthened - 1);
+            CounterattackResistance = Math.Max(0, CounterattackResistance - 1);
+        }
 
         return outcome;
     }
@@ -66,11 +75,18 @@ public record Character
         return outcome;
     }
 
-    public void ApplyFailedDefense(SuccessfulAttackOutcome outcome, Deck<FightCard> deck)
+    public SuccessfulAttackOutcome ApplyFailedDefense(SuccessfulAttackOutcome outcome, Deck<FightCard> deck)
     {
-        ApplyDamage(outcome.Damage, deck);
-        if (outcome.IsStunning && !IsStunned)
+        outcome = outcome with
+        {
+            Damage = outcome.Damage + Math.Max(outcome.Stun - (IsStunned ? 0 : 1), 0),
+            Stun = outcome.Stun > 0 && !IsStunned ? 1 : 0
+        };
+        if (outcome.Stun > 0)
             Hand.AddStun();
+        ApplyDamage(outcome.Damage, deck);
+
+        return outcome;
     }
 
     private void ApplyDamage(Damage damage, Deck<FightCard> deck)
@@ -137,15 +153,16 @@ public record Enemy : Character
 public class Hand
 {
     public int Count => _cards.Count;
+    public int FightsCount => Fights.Count();
+    public int WoundsCount => Wounds.Count();
+    [JsonIgnore]
+    public LightWoundCard? LightWound => _cards.OfType<LightWoundCard>().FirstOrDefault();
+    [JsonIgnore]
+    public StunCard? Stun => _cards.OfType<StunCard>().FirstOrDefault();
 
     public IEnumerable<FightCard> Fights => _cards.OfType<FightCard>();
-    public int FightsCount => Fights.Count();
-
     public IEnumerable<WoundCard> Wounds => _cards.OfType<WoundCard>();
-    public int WoundsCount => Wounds.Count();
 
-    public LightWoundCard? LightWound => _cards.OfType<LightWoundCard>().FirstOrDefault();
-    public StunCard? Stun => _cards.OfType<StunCard>().FirstOrDefault();
 
     public Damage Heal(SuccessfulAttackOutcome outcome)
     {

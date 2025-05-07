@@ -1,15 +1,19 @@
-﻿namespace KeywordFighting.Model;
+﻿using System.Text.Json.Serialization;
+
+namespace KeywordFighting.Model;
 public record Equipment
 {
+    [JsonPropertyName("Type")]
     public string TypeRaw { get; set; }
+    [JsonIgnore]
     public EquipmentTypeEnum Type => Enum.TryParse(TypeRaw, true, out EquipmentTypeEnum @enum) ? @enum : EquipmentTypeEnum.None;
     public string Name { get; set; }
-    public short? Hands { get; set; }
+    public int? Hands { get; set; }
     public Power Power { get; set; } = new();
     public double Cost { get; set; }
 
     public Equipment() { }
-    public Equipment(string typeRaw, string name, short? hands, Power power, double cost)
+    public Equipment(string typeRaw, string name, int? hands, Power power, double cost)
     {
         TypeRaw = typeRaw;
         Name = name;
@@ -24,16 +28,23 @@ public record Weapon : Equipment
     public const string TypeName = "weapon";
     public static readonly Weapon Default = new("Ręce", 1, Power.Zero, 0);
 
+    [JsonIgnore]
     public bool IsTwoHanded => Hands == 2;
 
     public Weapon() { }
-    public Weapon(string name, short? hands, Power power, double cost)
+    public Weapon(string name, int? hands, Power power, double cost)
         : base(TypeName, name, hands ?? 1, power, cost)
     { }
 
-    public Weapon(string name, short? hands, double bludgeoning, double piercing, double slashing, short counterattack, double cost = 0)
+    public Weapon(string name, int? hands, double bludgeoning, double piercing, double slashing, int counterattack, double cost = 0)
         : base(TypeName, name, hands ?? 1, new Power(bludgeoning, piercing, slashing, counterattack), cost)
     { }
+
+    public double GetMultiplier(Power advantage, Equipment armor) =>
+        Math.Pow(2, (int)Math.Floor((Power + advantage - armor.Power).Max + 0.000001));
+
+    public double GetCounterattackMultiplier(Armor armor) =>
+        Math.Pow(2, (int)Math.Floor((Power.Counterattack ?? Power.Min) - armor.Power.Min + 0.000001));
 }
 
 public record Shield : Equipment
@@ -59,7 +70,7 @@ public record Armor : Equipment
     public Armor(string name, Power power, double cost)
         : base(TypeName, name, null, power, cost)
     { }
-    public Armor(string name, short bludgeoning, short piercing, short slashing, double cost = 0)
+    public Armor(string name, int bludgeoning, int piercing, int slashing, double cost = 0)
         : base(TypeName, name, null, new Power(bludgeoning, piercing, slashing), cost)
     { }
 }
@@ -73,7 +84,7 @@ public record Helmet : Equipment
     public Helmet(string name, Power power, double cost)
         : base(TypeName, name, null, power, cost)
     { }
-    public Helmet(string name, short bludgeoning, short piercing, short slashing, double cost = 0)
+    public Helmet(string name, int bludgeoning, int piercing, int slashing, double cost = 0)
         : base(TypeName, name, null, new Power(bludgeoning, piercing, slashing), cost)
     { }
 }
@@ -87,7 +98,7 @@ public record Bracers : Equipment
     public Bracers(string name, Power power, double cost)
         : base(TypeName, name, null, power, cost)
     { }
-    public Bracers(string name, short bludgeoning, short piercing, short slashing, double cost = 0)
+    public Bracers(string name, int bludgeoning, int piercing, int slashing, double cost = 0)
         : base(TypeName, name, null, new Power(bludgeoning, piercing, slashing), cost)
     { }
 }
@@ -101,7 +112,7 @@ public record Greaves : Equipment
     public Greaves(string name, Power power, double cost)
         : base(TypeName, name, null, power, cost)
     { }
-    public Greaves(string name, short bludgeoning, short piercing, short slashing, double cost = 0)
+    public Greaves(string name, int bludgeoning, int piercing, int slashing, double cost = 0)
         : base(TypeName, name, null, new Power(bludgeoning, piercing, slashing), cost)
     { }
 }
@@ -116,9 +127,12 @@ public record Power
     public double? Counterattack { get; set; }
 
     private double[] AllPowers => [Bludgeoning ?? 0, Piercing ?? 0, Slashing ?? 0];
+    [JsonIgnore]
     public double Max => AllPowers.Max();
+    [JsonIgnore]
     public double Min => AllPowers.Min();
 
+    [JsonIgnore]
     public IEnumerable<DamageType> Advantages => !(Math.Abs(Min - Max) < 0.0000001)
         ? new List<DamageType?>([
             (Bludgeoning ?? 0) > Min + 0.0000001 ? DamageType.Bludgeoning : null,

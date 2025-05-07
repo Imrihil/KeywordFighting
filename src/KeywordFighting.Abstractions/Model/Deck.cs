@@ -2,10 +2,11 @@
 public class Deck<T>
 {
     public int Size => _cards.Count;
+    public int Discarded => _discarded.Count;
 
     private readonly Queue<T> _cards;
 
-    protected readonly List<T> Discarded = [];
+    private readonly List<T> _discarded = [];
 
     public Deck(IEnumerable<T> enumerable)
     {
@@ -25,16 +26,16 @@ public class Deck<T>
     }
 
     public void Discard(T card) =>
-        Discarded.Add(card);
+        _discarded.Add(card);
 
     private T? DrawNext()
     {
         if (!_cards.Any())
         {
-            var array = Discarded.ToArray();
+            var array = _discarded.ToArray();
             Random.Shared.Shuffle(array);
             EnqueueMany(array);
-            Discarded.Clear();
+            _discarded.Clear();
         }
 
         _cards.TryDequeue(out var item);
