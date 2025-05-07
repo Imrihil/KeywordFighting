@@ -1,5 +1,6 @@
 ﻿using KeywordFighting;
 using KeywordFighting.Configuration;
+using KeywordFighting.WebAssembly.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
