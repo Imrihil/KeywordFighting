@@ -50,6 +50,16 @@ public class AttackCalculatorTests
     }
 
     [Fact]
+    public void Should_GetWeaponMultiplier_2()
+    {
+        var weapon = new Weapon("Nóż", 1, 0, 0.5, 0, 0);
+        var attackAdvantage = new Power(0.5, 0, 0.5);
+        var armor = new Helmet("Kaptur", 2, 1, 1);
+        var outcome = _sut.GetWeaponMultiplier(weapon, attackAdvantage, armor);
+        outcome.Should().Be(0.5);
+    }
+
+    [Fact]
     public void Should_ResolveCounterattack()
     {
         var defender = new Character

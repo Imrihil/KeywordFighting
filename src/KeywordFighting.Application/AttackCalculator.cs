@@ -32,10 +32,10 @@ internal class AttackCalculator(ILogger<AttackCalculator> logger) : IAttackCalcu
     }
 
     public double GetWeaponMultiplier(Weapon weapon, Power? attackAdvantage, Equipment armor) =>
-        Math.Pow(2, (int)(weapon.Power + (attackAdvantage ?? Power.Zero) - armor.Power).Max);
+        Math.Pow(2, (int)Math.Floor((weapon.Power + (attackAdvantage ?? Power.Zero) - armor.Power).Max));
 
     public double GetWeaponMultiplier(double weaponPower, Equipment armor) =>
-        Math.Pow(2, (int)(weaponPower - armor.Power.Min));
+        Math.Pow(2, (int)Math.Floor(weaponPower - armor.Power.Min));
 
     private string ResolveSuccessfulAttack(SuccessfulAttackOutcome outcome, Deck<FightCard> deck)
     {
