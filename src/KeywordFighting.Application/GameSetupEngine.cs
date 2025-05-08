@@ -2,130 +2,96 @@
 using Microsoft.Extensions.Logging;
 
 namespace KeywordFighting;
-internal class GameSetupEngine(IAppContext appContext, IGameContext gameContext, ILogger<GameSetupEngine> logger) : Engine, IGameSetupEngine
+internal class GameSetupEngine(IAppContext appContext, IGameContext gameContext, ILogger<GameSetupEngine> logger) : IGameSetupEngine
 {
     public bool IsFinished { get; private set; }
+    public string? LastAction { get; private set; }
+    public string? NextAction { get; private set; }
+    public string[] AvailableActions { get; private set; } = ["Initialize"];
 
-    private bool _isInitialized;
+    private readonly bool _isInitialized;
     private double? _characterGold;
     private double? _enemyGold;
     private readonly List<List<Equipment>> _characterEquipmentProposition = [];
     private List<Equipment>? _enemyEquipment;
 
-    public async Task<ActionResult> ContinueAsync(string? action, CancellationToken cancellationToken)
+    public async Task DoActionAsync(int index, CancellationToken cancellationToken)
     {
         if (IsFinished)
-        {
-            const string message = "Przygotowanie skończone. Możesz rozpocząć walkę!";
-            logger.LogInformation(message);
-            return new ActionResult(false, message);
-        }
+            return;
 
         if (cancellationToken.IsCancellationRequested)
         {
+            LastAction = "Przygotowanie anulowane.";
             IsFinished = true;
-            const string? message = "Przygotowanie anulowane.";
-            logger.LogInformation(message);
-            return new ActionResult(false, message);
+            return;
         }
 
-        if (action == null)
+        if (LastAction == null)
         {
-            if (_isInitialized)
+            LastAction = "Witaj wojowniku!";
+            NextAction = "Zanim rozpoczniesz swoją niezapomnianą przygodę, wybierz swój ekwipunek! Jaka jest Twoja zamożność?";
+            AvailableActions = [
+                "Walka bez ekwipunku",
+                "Chłop: 6 sztuk złota",
+                "Mieszczanin: 12 sztuk złota",
+                "Doświadczony wojownik: 25 sztuk złota",
+                "Bogaty rycerz: 50 sztuk złota",
+                "Magnata: 100 sztuk złota"
+            ];
+        }
+        else
+        {
+            if (_characterGold == null)
             {
-                logger.LogInformation("Null action after initialization occurred.");
-                await Task.Delay(100, CancellationToken.None);
-                return new ActionResult(false, null);
+                _characterGold = index == 0 ? 0 : 25d * Math.Pow(2, index - 3);
+                if (_characterGold > 0)
+                {
+                    LastAction = $"Posiadasz {_characterGold:F1} sztuk złota.";
+                    NextAction = "Jak trudna ma być dla Ciebie walka?";
+                    AvailableActions = [
+                        "trening ze słabszym przeciwnikiem o klasę",
+                        "łatwa",
+                        "wyrównana",
+                        "wymagająca",
+                        "wyzwanie z przeciwnikiem silniejszym o klasę"];
+                }
+                else
+                {
+                    IsFinished = true;
+                    LastAction = "Nie posiadasz złota. Walka odbędzie się bez broni.";
+                    NextAction = null;
+                    AvailableActions = [];
+                }
             }
-
-            _isInitialized = true;
-            var message = "Witaj wojowniku! Zanim rozpoczniesz swoją niezapomnianą przygodę, wybierz swój ekwipunek! Ile jest wart sztuk złota?"
-                          + Environment.NewLine + "  Chłop będzie posiadał wyposażenie warte nie więcej niż 6 sztuk złota,"
-                          + Environment.NewLine + "  mieszczanin około 12 sztuk złota,"
-                          + Environment.NewLine + "  zaprawiony w boju, doświadczony wojownik 25 sztuk złota,"
-                          + Environment.NewLine + "  bogaty rycerz 50 sztuk złota,"
-                          + Environment.NewLine + "  zaś król nawet do 100 sztuk złota.";
-            logger.LogInformation(message);
-            return new ActionResult(true, message);
-        }
-
-        var actionIndex = GetIndex(action);
-        if (actionIndex == null)
-        {
-            const string message = "[Błąd] Akcja nieprawidłowa. Podaj numer wybranej akcji!";
-            logger.LogInformation(message);
-            return new ActionResult(false, message);
-        }
-
-        if (_characterGold == null)
-        {
-            _characterGold = actionIndex;
-            if (_characterGold > 0)
+            else if (_enemyGold == null || _enemyEquipment == null)
             {
-                var message = $"Posiadasz {_characterGold} sztuk złota."
-                              + Environment.NewLine + "Jak trudna ma być dla Ciebie walka?"
-                              + Environment.NewLine + "[0] trening z dużo słabszym przeciwnikiem."
-                              + Environment.NewLine + "[1] łatwa."
-                              + Environment.NewLine + "[2] wyrównana."
-                              + Environment.NewLine + "[3] wymagająca."
-                              + Environment.NewLine + "[4] niemalże niemożliwa do wygrania.";
-                logger.LogInformation(message);
-                return new ActionResult(true, message);
-            }
-            else
-            {
-                IsFinished = true;
-                const string message = "Nie posiadasz złota. Walka odbędzie się bez broni.";
-                logger.LogInformation(message);
-                return new ActionResult(true, message);
-            }
-        }
-
-        if (_enemyGold == null || _enemyEquipment == null)
-        {
-            if (actionIndex is >= 0 and <= 4)
-            {
-                _enemyGold = _characterGold.Value * Math.Pow(2, (double)actionIndex.Value / 2 - 1);
+                _enemyGold = _characterGold.Value * Math.Pow(2, (double)index / 2 - 1);
                 _enemyEquipment = GenerateEquipment(_enemyGold.Value).OrderBy(equipment => equipment.Type).ToList();
                 for (var i = 0; i < 4; i++)
                     _characterEquipmentProposition.Add(GenerateEquipment(_characterGold.Value).OrderBy(equipment => equipment.Type).ToList());
 
-                var message = $"Przeciwnik posiada {GetDescription(_enemyEquipment)} warte {GetCost(_enemyEquipment):F1} sztuk złota."
-                              + Environment.NewLine + "W który zestaw ekwipunku chcesz się wyposażyć?"
-                              + Environment.NewLine + string.Join(Environment.NewLine, _characterEquipmentProposition.Select((list, i) =>
-                                  $"[{i}] {GetDescription(list)} warte {GetCost(list):F1} sztuk złota."));
-                return new ActionResult(true, message);
+                LastAction = $"Przeciwnik posiada {GetDescription(_enemyEquipment)} warte {GetCost(_enemyEquipment):F1} sztuk złota.";
+                NextAction = "W który zestaw ekwipunku chcesz się wyposażyć?";
+                AvailableActions = _characterEquipmentProposition.Select(list => $"{GetDescription(list)} warte {GetCost(list):F1} sztuk złota.").ToArray();
             }
             else
             {
-                const string message = "[Błąd] Nieprawidłowy wybór. Wybierz akcję podając jej numer od 0 do 4.";
-                logger.LogInformation(message);
-                return new ActionResult(false, message);
+                gameContext.Character.Equip(_characterEquipmentProposition[index]);
+                gameContext.Enemy.Equip(_enemyEquipment);
+
+                IsFinished = true;
+                LastAction = $"Gracz posiada {GetDescription(_characterEquipmentProposition[index])} warte {GetCost(_characterEquipmentProposition[index]):F1} sztuk złota."
+                    + Environment.NewLine + $"Przeciwnik posiada {GetDescription(_enemyEquipment)} warte {GetCost(_enemyEquipment):F1} sztuk złota.";
+                NextAction = null;
+                AvailableActions = [];
             }
         }
 
-        if (actionIndex is >= 0 and <= 3)
-        {
-            gameContext.Character.Equip(_characterEquipmentProposition[actionIndex.Value]);
-            gameContext.Enemy.Equip(_enemyEquipment);
-
-            IsFinished = true;
-            var message = "Wyposażenie wybrane. Jesteś gotowy do walki!";
-            return new ActionResult(true, message);
-        }
-        else
-        {
-            var message = $"[Błąd] Nieprawidłowy wybór. Wybierz akcję podając jej numer od 0 do {_characterEquipmentProposition.Count - 1}.";
-            logger.LogInformation(message);
-            return new ActionResult(false, message);
-        }
+        logger.LogInformation(
+            "Last = {last}, Next = {next}, Available = [{available}]",
+            LastAction, NextAction, string.Join(", ", AvailableActions.Select((availableAction, i) => $"{i}: {availableAction}")));
     }
-
-    private string GetDescription(List<Equipment> equipments) =>
-        string.Join(", ", equipments.Select(GetDescription));
-
-    private double GetCost(List<Equipment> equipments) =>
-        equipments.Sum(equipment => equipment.Cost);
 
     private IEnumerable<Equipment> GenerateEquipment(double gold)
     {
@@ -185,4 +151,10 @@ internal class GameSetupEngine(IAppContext appContext, IGameContext gameContext,
         where T : Equipment =>
         appContext.GetEquipment<T>().Where(equipment => equipment.Cost > 0 && equipment.Cost <= maxCost)
             .MaxBy(equipment => equipment.Cost);
+
+    private string GetDescription(List<Equipment> equipments) =>
+        string.Join(", ", equipments.Select(equipment => equipment.GetDescription()));
+
+    private double GetCost(List<Equipment> equipments) =>
+        equipments.Sum(equipment => equipment.Cost);
 }

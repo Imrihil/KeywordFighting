@@ -1,5 +1,4 @@
-﻿using System.Runtime.Serialization;
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace KeywordFighting.Model;
@@ -61,6 +60,28 @@ public record AttackStats
                 defender.Shield != null, 0)
         };
     }
+
+    public string GetDescription(Character attacker, Enemy defender) =>
+        $"{GetDescription()} [x{attacker.Weapon.GetMultiplier(Advantage, defender.GetArmorByTarget(Target))}]";
+
+    public string GetDescription()
+    {
+        var advantages = Advantage.Advantages.Select(Translations.GetDescription).ToArray();
+        return $"{Name}: {Description} ({TargetRaw}"
+               + (advantages.Length > 0 ? $", {string.Join("/", advantages)}" : "")
+               + $" [{Effectiveness.GetDescription(false)}]: {GetResultsDescription()})";
+    }
+
+    private string GetResultsDescription()
+    {
+        var results = new List<string>();
+        if (Damage > 0) results.Add($"{Damage} obrażeń");
+        if (Stun > 0) results.Add("ogłuszenie");
+        if (CounterattackResistance > 0) results.Add("brak kontrataku w następnej turze");
+        if (Strengthen > 0) results.Add("obrażenia x2 w następnej turze");
+        if (Healing > 0) results.Add($"+{Healing} PŻ");
+        return string.Join(", ", results);
+    }
 }
 
 public record DefenseStats
@@ -75,6 +96,9 @@ public record DefenseStats
         Name = name;
         Effectiveness = effectiveness;
     }
+
+    public string GetDescription() =>
+        $"{Name}: {Description} [{Effectiveness.GetDescription(true)}]";
 }
 
 public record Effectiveness
@@ -101,6 +125,16 @@ public record Effectiveness
         + (attack.Dodge ?? 0) * (defense.Dodge ?? 0)
         + (attack.Capture ?? 0) * (defense.Capture ?? 0)
         + (attack.Counterattack ?? 0) * (defense.Counterattack ?? 0);
+
+    public string GetDescription(bool isDefense = false) =>
+        $"{GetChance(Block)}{GetChance(Repulse)}{GetChance(Dodge)}{GetChance(Capture)}{GetChance((isDefense ? -1 : 1) * Counterattack ?? 0)}";
+
+    private static string GetChance(int? chance) => chance switch
+    {
+        < 0 => "!",
+        > 0 => "D",
+        _ => " "
+    };
 }
 
 public abstract record AttackOutcome(Character Attacker, Character Defender, AttackStats Attack, DefenseStats Defense)

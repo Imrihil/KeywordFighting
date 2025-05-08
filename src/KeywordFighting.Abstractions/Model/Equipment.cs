@@ -21,6 +21,14 @@ public record Equipment
         Power = power;
         Cost = cost;
     }
+
+    public string GetDescription()
+    {
+        var advantages = Power.Advantages.Select(Translations.GetDescription).ToArray();
+        return $"{Name} ({Power.Min}"
+               + (advantages.Length > 0 ? $", {string.Join(", ", advantages)}" : "")
+               + ")";
+    }
 }
 
 public record Weapon : Equipment

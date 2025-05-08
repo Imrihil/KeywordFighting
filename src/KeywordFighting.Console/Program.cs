@@ -39,6 +39,7 @@ await appContext.LoadAsync(appOptions.CurrentValue.CloseCombatFilePath,
     appOptions.CurrentValue.EquipmentFilePath, cts.Token);
 
 Console.WriteLine("Gra rozpoczęta! Naciśnij ctrl+C żeby przerwać.");
+Console.WriteLine();
 
 var nextGame = true;
 while (nextGame)
@@ -48,20 +49,23 @@ while (nextGame)
     await using var scope = host.Services.CreateAsyncScope();
 
     var gameSetupEngine = scope.ServiceProvider.GetRequiredService<IGameSetupEngine>();
-    await RunEngineLoop(gameSetupEngine, cts.Token);
+    var gameContext = scope.ServiceProvider.GetRequiredService<IGameContext>();
+    await RunEngineLoop(gameSetupEngine, null, cts.Token);
 
     var gameEngine = scope.ServiceProvider.GetRequiredService<IGameEngine>();
-    await RunEngineLoop(gameEngine, cts.Token);
+    await RunEngineLoop(gameEngine, gameContext, cts.Token);
 
     var message = (cts.Token.IsCancellationRequested ? "Gra przerwana. " : "")
         + "Czy chcesz zagrać ponownie? [y/n]";
     logger.LogInformation(message);
     Console.WriteLine(message);
+    Console.WriteLine();
     if (!ConsoleReadLineUntilBinaryDecision())
         nextGame = false;
 }
 
 Console.WriteLine("Gra skończona. Do zobaczenia później!");
+Console.WriteLine();
 
 return;
 
@@ -71,6 +75,7 @@ bool ConsoleReadLineUntilBinaryDecision()
     do
     {
         action = Console.ReadLine();
+        Console.WriteLine();
     } while (string.IsNullOrWhiteSpace(action)
              || !(action.ToLower().StartsWith("t") || action.ToLower().StartsWith("y") || action.StartsWith("1")
                   || action.ToLower().StartsWith("n") || action.StartsWith("0")));
@@ -78,22 +83,48 @@ bool ConsoleReadLineUntilBinaryDecision()
     return action.ToLower().StartsWith("t") || action.ToLower().StartsWith("y") || action.StartsWith("1");
 }
 
-async Task RunEngineLoop(IEngine gameEngine, CancellationToken cancellationToken)
+async Task RunEngineLoop(IEngine gameEngine, IGameContext? context, CancellationToken cancellationToken)
 {
-    string? action = null;
+    var action = 0.ToString();
     while (!gameEngine.IsFinished && !cancellationToken.IsCancellationRequested)
     {
         try
         {
-            var result = await gameEngine.ContinueAsync(action, cancellationToken);
-            if (result.IsSuccess)
-                Console.Clear();
+            if (action == null)
+            {
+                await Task.Delay(100, cancellationToken);
+            }
+            else
+            {
+                var index = GetIndex(action);
+                if (index == null || index < 0 || index >= gameEngine.AvailableActions.Length)
+                {
+                    Console.WriteLine("[Błąd] Akcja nieprawidłowa. Podaj numer wybranej akcji!");
+                }
+                else
+                {
+                    await gameEngine.DoActionAsync(index.Value, cancellationToken);
+                    Console.Clear();
+                    if (context != null)
+                    {
+                        Console.WriteLine(context.GetDescription());
+                        Console.WriteLine();
+                    }
 
-            if (result.Description != null)
-                Console.WriteLine(result.Description);
+                    Console.WriteLine(gameEngine.LastAction);
+                    Console.WriteLine();
+                    Console.WriteLine(gameEngine.NextAction);
+                    foreach (var (i, actionDescription) in gameEngine.AvailableActions.Index())
+                        Console.WriteLine($" [{i}] {actionDescription}");
+                    Console.WriteLine();
+                }
+            }
 
             if (!gameEngine.IsFinished && !cancellationToken.IsCancellationRequested)
+            {
                 action = Console.ReadLine();
+                Console.WriteLine();
+            }
         }
         catch (Exception ex)
         {
@@ -102,4 +133,12 @@ async Task RunEngineLoop(IEngine gameEngine, CancellationToken cancellationToken
                 "[Błąd] Wystąpił nieoczekiwany błąd, przepraszamy. Aby wyjaśnić sytuację, skontaktuj się z administratorem załączając plik logów.");
         }
     }
+}
+static int? GetIndex(string action)
+{
+    foreach (var s in action.Split())
+        if (int.TryParse(s, out var idx))
+            return idx;
+
+    return null;
 }

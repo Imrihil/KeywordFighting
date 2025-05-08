@@ -23,7 +23,15 @@ public record Character
     public Greaves Greaves { get; set; } = Greaves.Default;
 
     public Hand Hand { get; set; } = new();
-    
+    [JsonIgnore]
+    public string Description =>
+        (HasInitiative ? "=> " : "   ")
+        + $"{Name}, {Health}"
+        + $"/{FullHandSize} PŻ"
+        + (IsStunned ? ", ogłuszony" : "")
+        + (CounterattackResistance > 0 ? ", odporny na kontratak" : "")
+        + (Strengthened > 0 ? ", obrażenia x2" : "");
+
     public Character() => Name = $"Unknown {++_id}";
     public Character(string name) => Name = name;
 
@@ -162,7 +170,6 @@ public class Hand
 
     public IEnumerable<FightCard> Fights => _cards.OfType<FightCard>();
     public IEnumerable<WoundCard> Wounds => _cards.OfType<WoundCard>();
-
 
     public Damage Heal(SuccessfulAttackOutcome outcome)
     {
