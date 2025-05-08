@@ -10,6 +10,8 @@ public interface IGameContext
     string? NextAction { get; set; }
     string[] AvailableActions { get; set; }
 
+    List<List<Equipment>> EquipmentPropositions { get; set; }
+
     Deck<FightCard> FightDeck { get; }
     Character Character { get; }
     Enemy Enemy { get; }

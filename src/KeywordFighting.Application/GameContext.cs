@@ -10,6 +10,8 @@ public class GameContext(KeywordFightingContext context) : IGameContext
     public string? NextAction { get; set; }
     public string[] AvailableActions { get; set; } = ["Initialize"];
 
+    public List<List<Equipment>> EquipmentPropositions { get; set; } = [];
+
     public Deck<FightCard> FightDeck { get; } = new(context.FightCards);
     public Character Character { get; } = new("Gracz");
     public Enemy Enemy { get; } = new("Wróg");

@@ -9,6 +9,47 @@ public record Character
     public bool HasInitiative { get; set; }
     public int CounterattackResistance { get; set; }
     public int Strengthened { get; set; }
+    public double? Gold { get; set; }
+
+    [JsonIgnore]
+    public List<Equipment> Equipment
+    {
+        get => new List<Equipment?>
+        {
+            Weapon != Weapon.Default ? Weapon : null,
+            Shield,
+            Armor != Armor.Default ? Armor : null,
+            Helmet != Helmet.Default ? Helmet : null,
+            Bracers != Bracers.Default ? Bracers : null,
+            Greaves != Greaves.Default ? Greaves : null
+        }.OfType<Equipment>().ToList();
+
+        set
+        {
+            foreach (var equipment in value)
+                switch (equipment)
+                {
+                    case Weapon weapon:
+                        Weapon = weapon;
+                        break;
+                    case Shield shield:
+                        Shield = shield;
+                        break;
+                    case Armor armor:
+                        Armor = armor;
+                        break;
+                    case Helmet helmet:
+                        Helmet = helmet;
+                        break;
+                    case Bracers bracers:
+                        Bracers = bracers;
+                        break;
+                    case Greaves greaves:
+                        Greaves = greaves;
+                        break;
+                }
+        }
+    }
 
     public int MissingCards => FullHandSize - Hand.Count;
     public bool IsStunned => Hand.Stun != null;
@@ -122,32 +163,6 @@ public record Character
 
     public void Discard(FightCard card, Deck<FightCard> deck) =>
         Hand.Discard(card, deck);
-
-    public void Equip(List<Equipment> equipments)
-    {
-        foreach (var equipment in equipments)
-            switch (equipment)
-            {
-                case Weapon weapon:
-                    Weapon = weapon;
-                    break;
-                case Shield shield:
-                    Shield = shield;
-                    break;
-                case Armor armor:
-                    Armor = armor;
-                    break;
-                case Helmet helmet:
-                    Helmet = helmet;
-                    break;
-                case Bracers bracers:
-                    Bracers = bracers;
-                    break;
-                case Greaves greaves:
-                    Greaves = greaves;
-                    break;
-            }
-    }
 }
 
 public record Enemy : Character
@@ -235,4 +250,13 @@ public class Hand
             AddSeriousWound();
         }
     }
+}
+
+public static class EquipmentExtensions
+{
+    public static string Description(this IEnumerable<Equipment> equipments) =>
+        string.Join(", ", equipments.Select(equipment => equipment.GetDescription()));
+
+    public static double Cost(this IEnumerable<Equipment> equipments) =>
+        equipments.Sum(equipment => equipment.Cost);
 }
