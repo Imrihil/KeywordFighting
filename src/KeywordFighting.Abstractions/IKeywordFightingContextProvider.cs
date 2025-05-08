@@ -3,5 +3,5 @@
 namespace KeywordFighting;
 public interface IKeywordFightingContextProvider
 {
-    KeywordFightingContext Get();
+    KeywordFightingContext Context { get; }
 }

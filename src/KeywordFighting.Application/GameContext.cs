@@ -10,14 +10,14 @@ internal class GameContext(IKeywordFightingContextProvider provider) : IGameCont
     public string? NextAction { get; set; }
     public string[] AvailableActions { get; set; } = ["Initialize"];
 
-    public Deck<FightCard> FightDeck { get; } = new(provider.Get().FightCards);
+    public Deck<FightCard> FightDeck { get; } = new(provider.Context.FightCards);
     public Character Character { get; } = new("Gracz");
     public Enemy Enemy { get; } = new("Wróg");
 
     public string GetDescription() => GetFullDescription(Character) + Environment.NewLine + GetFullDescription(Enemy);
     public IEnumerable<T> GetEquipment<T>()
         where T : Equipment =>
-        provider.Get().GetEquipment<T>();
+        provider.Context.GetEquipment<T>();
 
     private static string GetFullDescription(Character character) =>
         character.Description

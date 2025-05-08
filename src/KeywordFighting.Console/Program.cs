@@ -3,7 +3,6 @@ using KeywordFighting.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using Serilog;
 
 Console.WriteLine("Ładowanie...");
@@ -14,8 +13,7 @@ builder.Services
     .AddSerilog(configuration => configuration.ReadFrom.Configuration(builder.Configuration))
     .Configure<AppOptions>(builder.Configuration)
     .AddKeywordFightingApplication()
-    .AddKeywordFightingInfrastructure()
-    .AddCancellationTokenSourceProvider();
+    .AddKeywordFighting();
 
 using var host = builder.Build();
 

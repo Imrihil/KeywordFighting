@@ -9,13 +9,14 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+	  <None Remove="data\KeywordFightingContext.json" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<Content Include="appsettings.json">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</Content>
-		<Content Include="data\Keyword fighting - Close Combat.csv">
-		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-		</Content>
-		<Content Include="data\Keyword fighting - Equipment.csv">
+		<Content Include="data\KeywordFightingContext.json">
 		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</Content>
 	</ItemGroup>
@@ -30,7 +31,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <ProjectReference Include="..\KeywordFighting.Infrastructure\KeywordFighting.Infrastructure.csproj" />
+	  <ProjectReference Include="..\KeywordFighting.Application\KeywordFighting.Application.csproj" />
 	</ItemGroup>
 
 </Project>

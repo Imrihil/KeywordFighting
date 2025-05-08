@@ -1,5 +1,5 @@
+using KeywordFighting;
 using KeywordFighting.Configuration;
-using KeywordFighting.WebAssembly;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 
@@ -10,7 +10,7 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 builder.Services
     .Configure<AppOptions>(builder.Configuration)
     .AddKeywordFightingApplication()
-    .AddKeywordFightingInfrastructure()
+    .AddKeywordFighting()
     .AddScoped(_ => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
 
 await builder.Build().RunAsync();

@@ -4,6 +4,7 @@
 		<TargetFramework>net9.0</TargetFramework>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
+		<RootNamespace>KeywordFighting</RootNamespace>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -13,17 +14,16 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\KeywordFighting.Infrastructure\KeywordFighting.Infrastructure.csproj" />
+	  <ProjectReference Include="..\KeywordFighting.Application\KeywordFighting.Application.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<Content Update="wwwroot\appsettings.json">
 			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</Content>
-	</ItemGroup>
-
-	<ItemGroup>
-	  <Folder Include="wwwroot\data\" />
+		<Content Update="wwwroot\data\KeywordFightingContext.json">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</Content>
 	</ItemGroup>
 
 </Project>
