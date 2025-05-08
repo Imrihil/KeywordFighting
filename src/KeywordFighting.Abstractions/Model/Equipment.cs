@@ -29,6 +29,17 @@ public record Equipment
                + (advantages.Length > 0 ? $", {string.Join(", ", advantages)}" : "")
                + ")";
     }
+
+    public Equipment Cast() => TypeRaw.ToLower() switch
+    {
+        Weapon.TypeName => new Weapon(Name, Hands, Power, Cost),
+        Shield.TypeName => new Shield(Name, Power, Cost),
+        Helmet.TypeName => new Helmet(Name, Power, Cost),
+        Armor.TypeName => new Armor(Name, Power, Cost),
+        Bracers.TypeName => new Bracers(Name, Power, Cost),
+        Greaves.TypeName => new Greaves(Name, Power, Cost),
+        _ => this
+    };
 }
 
 public record Weapon : Equipment

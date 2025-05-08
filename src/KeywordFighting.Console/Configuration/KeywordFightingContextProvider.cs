@@ -13,7 +13,6 @@ internal class KeywordFightingContextProvider(IOptionsMonitor<AppOptions> option
     {
         var text = File.ReadAllText(options.CurrentValue.ContextPath);
         var context = JsonSerializer.Deserialize<KeywordFightingContext>(text) ?? new KeywordFightingContext([], []);
-        return context;
-        //return context with { Equipments = context.Equipments.Select(Cast) };
+        return context with { Equipments = context.Equipments.Select(equipment => equipment.Cast()).ToArray() };
     }
 }

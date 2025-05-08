@@ -13,7 +13,7 @@ var fightCards = LoadCards<FightCard, FightCardMap>(closeCombatPath).ToList();
 Console.WriteLine($"Loaded {fightCards.Count} fight cards.");
 
 Console.WriteLine($"Loading equipment from {equipmentPath}...");
-var equipments = LoadCards<Equipment, EquipmentMap>(equipmentPath).Select(CastEquipment).ToList();
+var equipments = LoadCards<Equipment, EquipmentMap>(equipmentPath).Select(equipment => equipment.Cast()).ToList();
 Console.WriteLine($"Loaded {equipments.Count} equipment cards.");
 
 var context = JsonSerializer.Serialize(new KeywordFightingContext(fightCards, equipments), SerializationConstants.Options);
@@ -21,17 +21,6 @@ File.WriteAllText(outputPath, context);
 Console.WriteLine($"Context saved to {outputPath}.");
 
 return;
-
-Equipment CastEquipment(Equipment equipment) => equipment.TypeRaw.ToLower() switch
-{
-    Weapon.TypeName => new Weapon(equipment.Name, equipment.Hands, equipment.Power, equipment.Cost),
-    Shield.TypeName => new Shield(equipment.Name, equipment.Power, equipment.Cost),
-    Helmet.TypeName => new Helmet(equipment.Name, equipment.Power, equipment.Cost),
-    Armor.TypeName => new Armor(equipment.Name, equipment.Power, equipment.Cost),
-    Bracers.TypeName => new Bracers(equipment.Name, equipment.Power, equipment.Cost),
-    Greaves.TypeName => new Greaves(equipment.Name, equipment.Power, equipment.Cost),
-    _ => equipment
-};
 
 T[] LoadCards<T, TMap>(string path)
     where TMap : ClassMap
