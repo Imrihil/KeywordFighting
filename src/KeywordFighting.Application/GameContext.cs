@@ -3,11 +3,22 @@
 namespace KeywordFighting;
 internal class GameContext(IAppContext context) : IGameContext
 {
+    public bool IsInitialized { get; set; }
+    public bool IsFinished { get; set; }
+    public bool IsWon { get; set; }
+    public string? LastAction { get; set; }
+    public string? NextAction { get; set; }
+    public string[] AvailableActions { get; set; } = ["Initialize"];
+
     public Deck<FightCard> FightDeck { get; } = new(context.FightCards);
     public Character Character { get; } = new("Gracz");
     public Enemy Enemy { get; } = new("Wróg");
 
     public string GetDescription() => GetFullDescription(Character) + Environment.NewLine + GetFullDescription(Enemy);
+    public IEnumerable<T> GetEquipment<T>()
+        where T : Equipment =>
+        context.GetEquipment<T>();
+
     private static string GetFullDescription(Character character) =>
         character.Description
         + (character.Weapon != Weapon.Default ? ", " + character.Weapon.GetDescription() : "")

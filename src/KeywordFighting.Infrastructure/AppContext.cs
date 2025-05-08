@@ -1,24 +1,26 @@
 ﻿using CsvHelper;
 using CsvHelper.Configuration;
+using KeywordFighting.Configuration;
 using KeywordFighting.Model;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using System.Globalization;
 
 namespace KeywordFighting;
-internal class AppContext(ILogger<AppContext> logger) : IAppContext
+internal class AppContext : IAppContext
 {
-    public IReadOnlyCollection<FightCard> FightCards { get; private set; } = new List<FightCard>();
-    public IReadOnlyCollection<Equipment> Equipments { get; private set; } = new List<Equipment>();
+    public IReadOnlyCollection<FightCard> FightCards { get; }
+    public IReadOnlyCollection<Equipment> Equipments { get; }
     public IEnumerable<T> GetEquipment<T>() where T : Equipment => Equipments.OfType<T>();
 
-    public async Task LoadAsync(string combatPath, string equipmentPath, CancellationToken cancellationToken)
+    public AppContext(IOptionsMonitor<AppOptions> options, ILogger<AppContext> logger)
     {
-        logger.LogDebug("Loading context from {path}.", combatPath);
-
-        FightCards = LoadCards<FightCard, FightCardMap>(combatPath).ToList();
+        logger.LogDebug("Loading fight cards from {path}...", options.CurrentValue.CloseCombatFilePath);
+        FightCards = LoadCards<FightCard, FightCardMap>(options.CurrentValue.CloseCombatFilePath).ToList();
         logger.LogDebug("Loaded {count} fight cards.", FightCards.Count);
 
-        Equipments = LoadCards<Equipment, EquipmentMap>(equipmentPath).Select(CastEquipment).ToList();
+        logger.LogDebug("Loading equipment from {path}...", options.CurrentValue.EquipmentFilePath);
+        Equipments = LoadCards<Equipment, EquipmentMap>(options.CurrentValue.EquipmentFilePath).Select(CastEquipment).ToList();
         logger.LogDebug("Loaded {count} equipment cards.", Equipments.Count);
     }
 

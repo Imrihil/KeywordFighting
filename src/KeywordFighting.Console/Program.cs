@@ -1,6 +1,5 @@
 ﻿using KeywordFighting;
 using KeywordFighting.Configuration;
-using KeywordFighting.WebAssembly.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -33,11 +32,6 @@ Console.CancelKeyPress += (_, args) =>
     args.Cancel = true;
 };
 
-var appOptions = host.Services.GetRequiredService<IOptionsMonitor<AppOptions>>();
-var appContext = host.Services.GetRequiredService<IAppContext>();
-await appContext.LoadAsync(appOptions.CurrentValue.CloseCombatFilePath,
-    appOptions.CurrentValue.EquipmentFilePath, cts.Token);
-
 Console.WriteLine("Gra rozpoczęta! Naciśnij ctrl+C żeby przerwać.");
 Console.WriteLine();
 
@@ -48,12 +42,9 @@ while (nextGame)
 
     await using var scope = host.Services.CreateAsyncScope();
 
-    var gameSetupEngine = scope.ServiceProvider.GetRequiredService<IGameSetupEngine>();
-    var gameContext = scope.ServiceProvider.GetRequiredService<IGameContext>();
-    await RunEngineLoop(gameSetupEngine, null, cts.Token);
-
-    var gameEngine = scope.ServiceProvider.GetRequiredService<IGameEngine>();
-    await RunEngineLoop(gameEngine, gameContext, cts.Token);
+    var engine = scope.ServiceProvider.GetRequiredService<IGameEngine>();
+    var context = scope.ServiceProvider.GetRequiredService<IGameContext>();
+    await RunEngineLoop(engine, context, cts.Token);
 
     var message = (cts.Token.IsCancellationRequested ? "Gra przerwana. " : "")
         + "Czy chcesz zagrać ponownie? [y/n]";
@@ -83,10 +74,10 @@ bool ConsoleReadLineUntilBinaryDecision()
     return action.ToLower().StartsWith("t") || action.ToLower().StartsWith("y") || action.StartsWith("1");
 }
 
-async Task RunEngineLoop(IEngine gameEngine, IGameContext? context, CancellationToken cancellationToken)
+async Task RunEngineLoop(IGameEngine engine, IGameContext context, CancellationToken cancellationToken)
 {
     var action = 0.ToString();
-    while (!gameEngine.IsFinished && !cancellationToken.IsCancellationRequested)
+    while (!context.IsFinished && !cancellationToken.IsCancellationRequested)
     {
         try
         {
@@ -97,34 +88,38 @@ async Task RunEngineLoop(IEngine gameEngine, IGameContext? context, Cancellation
             else
             {
                 var index = GetIndex(action);
-                if (index == null || index < 0 || index >= gameEngine.AvailableActions.Length)
+                if (index == null || index < 0 || index >= context.AvailableActions.Length)
                 {
                     Console.WriteLine("[Błąd] Akcja nieprawidłowa. Podaj numer wybranej akcji!");
                 }
                 else
                 {
-                    await gameEngine.DoActionAsync(index.Value, cancellationToken);
+                    await engine.DoActionAsync(context, index.Value, cancellationToken);
                     Console.Clear();
-                    if (context != null)
+                    if (context.IsInitialized)
                     {
                         Console.WriteLine(context.GetDescription());
                         Console.WriteLine();
                     }
 
-                    Console.WriteLine(gameEngine.LastAction);
+                    Console.WriteLine(context.LastAction);
                     Console.WriteLine();
-                    Console.WriteLine(gameEngine.NextAction);
-                    foreach (var (i, actionDescription) in gameEngine.AvailableActions.Index())
+                    Console.WriteLine(context.NextAction);
+                    foreach (var (i, actionDescription) in context.AvailableActions.Index())
                         Console.WriteLine($" [{i}] {actionDescription}");
                     Console.WriteLine();
                 }
             }
 
-            if (!gameEngine.IsFinished && !cancellationToken.IsCancellationRequested)
+            if (!context.IsFinished && !cancellationToken.IsCancellationRequested)
             {
                 action = Console.ReadLine();
                 Console.WriteLine();
             }
+        }
+        catch (OperationCanceledException)
+        {
+
         }
         catch (Exception ex)
         {

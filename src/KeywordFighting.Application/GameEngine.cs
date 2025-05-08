@@ -2,52 +2,61 @@
 using Microsoft.Extensions.Logging;
 
 namespace KeywordFighting;
-internal class GameEngine(IGameContext context, ILogger<GameEngine> logger) : IGameEngine
+internal class GameEngine(ILogger<GameEngine> logger) : IGameEngine
 {
-    public bool IsWon { get; set; }
-    public bool IsFinished { get; private set; }
-    public string? LastAction { get; private set; }
-    public string? NextAction { get; private set; }
-    public string[] AvailableActions { get; private set; } = ["Initialize"];
-    public async Task DoActionAsync(int index, CancellationToken cancellationToken)
+    private readonly GameInitializationEngine _gameInitializationEngine = new(logger);
+
+    public async Task DoActionAsync(IGameContext context, int index, CancellationToken cancellationToken)
     {
-        if (IsFinished)
+        if (!context.IsInitialized)
+        {
+            await _gameInitializationEngine.DoActionAsync(context, index, cancellationToken);
+            if (!context.IsInitialized)
+                return;
+
+            context.LastAction = null;
+            context.NextAction = null;
+            context.AvailableActions = [];
+            index = 0;
+        }
+
+        if (context.IsFinished)
             return;
 
         if (cancellationToken.IsCancellationRequested)
         {
-            LastAction = "Walka anulowana";
-            IsFinished = true;
+            context.LastAction = "Walka anulowana";
+            context.IsFinished = true;
             return;
         }
 
-        FixInitiative();
+        FixInitiative(context);
 
-        if (LastAction == null)
+        if (context.LastAction == null)
         {
-            LastAction = GetIntroduction();
+            context.LastAction = GetIntroduction(context);
         }
         else
         {
             logger.LogDebug("Action index: {index}", index);
-            var lastAction = ResolveAction(index, context.Character, context.Enemy);
+            var lastAction = ResolveAction(context, index);
             if (lastAction == null)
             {
                 logger.LogWarning("[Błąd] Akcja nieprawidłowa, spróbuj jeszcze raz!");
                 return;
             }
 
-            LastAction = lastAction;
+            context.LastAction = lastAction;
         }
 
-        DrawCards();
-        UpdateNextAction();
+        DrawCards(context);
+        UpdateNextAction(context);
         logger.LogInformation(
             "Last = {last}, Next = {next}, Available = [{available}]",
-            LastAction, NextAction, string.Join(", ", AvailableActions.Select((availableAction, i) => $"{i}: {availableAction}")));
+            context.LastAction, context.NextAction, string.Join(", ", context.AvailableActions.Select((availableAction, i) => $"{i}: {availableAction}")));
     }
 
-    private void FixInitiative()
+    private void FixInitiative(IGameContext context)
     {
         if (context.Character.HasInitiative != context.Enemy.HasInitiative)
             return;
@@ -67,80 +76,80 @@ internal class GameEngine(IGameContext context, ILogger<GameEngine> logger) : IG
         }
     }
 
-    private string GetIntroduction() =>
+    private string GetIntroduction(IGameContext context) =>
         "Razem z przeciwnikiem powoli zbliżacie się do siebie, krążąc wokół placu, na którym się znaleźliście. Naprzemiennie wznosicie i opuszczacie Wasze bronie. Mierzycie się czujnym spojrzeniem."
         + (context.Character.HasInitiative
             ? " W końcu zbliżacie się na dostatecznie małą odległość, by przypuścić atak. Wykorzystujesz moment, który daje najwięcej możliwości i nacierasz na wroga."
             : " Nie musisz długo czekać na rozwój sytuacji. Przeciwnik natychmiast do Ciebie doskakuje.");
 
-    private string? ResolveAction(int actionIndex, Character character, Enemy enemy)
+    private string? ResolveAction(IGameContext context, int actionIndex)
     {
-        var characterCard = character.Hand.Fights.Skip(actionIndex).FirstOrDefault();
+        var characterCard = context.Character.Hand.Fights.Skip(actionIndex).FirstOrDefault();
         if (characterCard == null)
         {
-            logger.LogInformation("Chosen action {index}, but it has only {cards} fight cards in hand!", actionIndex, character.Hand.FightsCount);
+            logger.LogInformation("Chosen action {index}, but it has only {cards} fight cards in hand!", actionIndex, context.Character.Hand.FightsCount);
             return null;
         }
 
-        var enemyCard = enemy.NextFightCard;
+        var enemyCard = context.Enemy.NextFightCard;
         if (enemyCard == null)
         {
             logger.LogError("Enemy has no fight cards in hand, but is not defeated yet!");
             return null;
         }
 
-        character.Discard(characterCard, context.FightDeck);
-        enemy.Discard(enemyCard, context.FightDeck);
+        context.Character.Discard(characterCard, context.FightDeck);
+        context.Enemy.Discard(enemyCard, context.FightDeck);
 
-        var outcome = character.HasInitiative
-            ? characterCard.Attack.GetOutcome(character, enemy, enemyCard.Defense)
-            : enemyCard.Attack.GetOutcome(enemy, character, characterCard.Defense);
+        var outcome = context.Character.HasInitiative
+            ? characterCard.Attack.GetOutcome(context.Character, context.Enemy, enemyCard.Defense)
+            : enemyCard.Attack.GetOutcome(context.Enemy, context.Character, characterCard.Defense);
 
         logger.LogDebug("{outcome}", outcome);
 
         return outcome.ApplyResults(context.FightDeck);
     }
 
-    private void DrawCards()
+    private void DrawCards(IGameContext context)
     {
-        DrawCards(context.Character);
-        DrawCards(context.Enemy);
+        DrawCards(context.Character, context.FightDeck);
+        DrawCards(context.Enemy, context.FightDeck);
     }
 
-    private void DrawCards(Character character)
+    private void DrawCards(Character character, Deck<FightCard> deck)
     {
         logger.LogDebug("{character} draw {count} missing cards (wounds: {wounds}, stun: {stun}).", character.Name, character.MissingCards, character.Hand.WoundsCount - (character.Hand.LightWound != null ? 0.5 : 0), character.Hand.Stun != null ? 1 : 0);
-        character.DrawCards(context.FightDeck);
+        character.DrawCards(deck);
     }
 
-    private void UpdateNextAction()
+    private static void UpdateNextAction(IGameContext context)
     {
         if (!context.Character.IsConscious)
         {
-            IsFinished = true;
-            NextAction = "Walka skończona. Postać jest nieprzytomna!";
-            AvailableActions = [];
+            context.IsFinished = true;
+            context.NextAction = "Walka skończona. Postać jest nieprzytomna!";
+            context.AvailableActions = [];
             return;
         }
 
         if (!context.Enemy.IsConscious)
         {
-            IsFinished = true;
-            IsWon = true;
-            NextAction = "Walka skończona. Przeciwnik został pokonany!";
-            AvailableActions = [];
+            context.IsFinished = true;
+            context.IsWon = true;
+            context.NextAction = "Walka skończona. Przeciwnik został pokonany!";
+            context.AvailableActions = [];
             return;
         }
 
         if (context.Character.HasInitiative)
         {
-            NextAction = "Wybierz atak:";
-            AvailableActions = context.Character.Hand.Fights.Select(card => card.Attack.GetDescription(context.Character, context.Enemy)).ToArray();
+            context.NextAction = "Wybierz atak:";
+            context.AvailableActions = context.Character.Hand.Fights.Select(card => card.Attack.GetDescription(context.Character, context.Enemy)).ToArray();
         }
         else
         {
-            NextAction = $"Przeciwnik atakuje: {context.Enemy.NextFightCard?.Attack.Description}" + Environment.NewLine + "Wybierz obronę:";
-            AvailableActions = context.Character.Hand.Fights.Select(card => card.Defense.GetDescription()).ToArray();
+            context.NextAction = $"Przeciwnik atakuje: {context.Enemy.NextFightCard?.Attack.Description}" + Environment.NewLine + "Wybierz obronę:";
+            context.AvailableActions = context.Character.Hand.Fights.Select(card => card.Defense.GetDescription()).ToArray();
         }
     }
 }

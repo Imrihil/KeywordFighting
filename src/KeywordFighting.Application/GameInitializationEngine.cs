@@ -1,0 +1,154 @@
+﻿using KeywordFighting.Model;
+using Microsoft.Extensions.Logging;
+
+namespace KeywordFighting;
+internal class GameInitializationEngine(ILogger logger) : IGameEngine
+{
+    private double? _characterGold;
+    private double? _enemyGold;
+    private readonly List<List<Equipment>> _characterEquipmentProposition = [];
+    private List<Equipment>? _enemyEquipment;
+
+    public async Task DoActionAsync(IGameContext context, int index, CancellationToken cancellationToken)
+    {
+        if (context.IsInitialized)
+            return;
+
+        if (cancellationToken.IsCancellationRequested)
+        {
+            context.LastAction = "Przygotowanie anulowane.";
+            context.IsFinished = true;
+            return;
+        }
+
+        if (context.LastAction == null)
+        {
+            context.LastAction = "Witaj wojowniku!";
+            context.NextAction = "Zanim rozpoczniesz swoją niezapomnianą przygodę, wybierz swój ekwipunek! Jaka jest Twoja zamożność?";
+            context.AvailableActions = [
+                "Walka bez ekwipunku",
+                "Chłop: 6 sztuk złota",
+                "Mieszczanin: 12 sztuk złota",
+                "Doświadczony wojownik: 25 sztuk złota",
+                "Bogaty rycerz: 50 sztuk złota",
+                "Magnata: 100 sztuk złota"
+            ];
+        }
+        else
+        {
+            if (_characterGold == null)
+            {
+                _characterGold = index == 0 ? 0 : 25d * Math.Pow(2, index - 3);
+                if (_characterGold > 0)
+                {
+                    context.LastAction = $"Posiadasz {_characterGold:F1} sztuk złota.";
+                    context.NextAction = "Jak trudna ma być dla Ciebie walka?";
+                    context.AvailableActions = [
+                        "trening ze słabszym przeciwnikiem o klasę",
+                        "łatwa",
+                        "wyrównana",
+                        "wymagająca",
+                        "wyzwanie z przeciwnikiem silniejszym o klasę"];
+                }
+                else
+                {
+                    context.IsInitialized = true;
+                    context.LastAction = "Nie posiadasz złota. Walka odbędzie się bez broni.";
+                    context.NextAction = null;
+                    context.AvailableActions = [];
+                }
+            }
+            else if (_enemyGold == null || _enemyEquipment == null)
+            {
+                _enemyGold = _characterGold.Value * Math.Pow(2, (double)index / 2 - 1);
+                _enemyEquipment = GenerateEquipment(context, _enemyGold.Value).OrderBy(equipment => equipment.Type).ToList();
+                for (var i = 0; i < 4; i++)
+                    _characterEquipmentProposition.Add(GenerateEquipment(context, _characterGold.Value).OrderBy(equipment => equipment.Type).ToList());
+
+                context.LastAction = $"Przeciwnik posiada {GetDescription(_enemyEquipment)} warte {GetCost(_enemyEquipment):F1} sztuk złota.";
+                context.NextAction = "W który zestaw ekwipunku chcesz się wyposażyć?";
+                context.AvailableActions = _characterEquipmentProposition.Select(list => $"{GetDescription(list)} warte {GetCost(list):F1} sztuk złota.").ToArray();
+            }
+            else
+            {
+                context.Character.Equip(_characterEquipmentProposition[index]);
+                context.Enemy.Equip(_enemyEquipment);
+
+                context.IsInitialized = true;
+                context.LastAction = $"Gracz posiada {GetDescription(_characterEquipmentProposition[index])} warte {GetCost(_characterEquipmentProposition[index]):F1} sztuk złota."
+                                     + Environment.NewLine + $"Przeciwnik posiada {GetDescription(_enemyEquipment)} warte {GetCost(_enemyEquipment):F1} sztuk złota.";
+                context.NextAction = null;
+                context.AvailableActions = [];
+            }
+        }
+
+        logger.LogInformation(
+            "Last = {last}, Next = {next}, Available = [{available}]",
+            context.LastAction, context.NextAction, string.Join(", ", context.AvailableActions.Select((availableAction, i) => $"{i}: {availableAction}")));
+    }
+
+    private IEnumerable<Equipment> GenerateEquipment(IGameContext context, double gold)
+    {
+        Equipment? equipment = GetRandom<Weapon>(context, gold);
+        if (equipment != null)
+        {
+            gold -= equipment.Cost;
+            yield return equipment;
+        }
+
+        var array = Enumerable.Range(0, 4 + 2 - (equipment?.Hands ?? 1)).ToArray();
+        Random.Shared.Shuffle(array);
+
+        foreach (var number in array[..^1])
+        {
+            equipment = GetRandom(context, gold, number);
+            if (equipment != null)
+            {
+                gold -= equipment.Cost;
+                yield return equipment;
+            }
+        }
+
+        equipment = GetBest(context, gold, array[^1]);
+        if (equipment != null)
+            yield return equipment;
+    }
+
+    private Equipment? GetRandom(IGameContext context, double gold, int number) => number switch
+    {
+        0 => GetRandom<Armor>(context, gold),
+        1 => GetRandom<Helmet>(context, gold),
+        2 => GetRandom<Bracers>(context, gold),
+        3 => GetRandom<Greaves>(context, gold),
+        4 => GetRandom<Shield>(context, gold),
+        _ => null
+    };
+
+    private Equipment? GetBest(IGameContext context, double gold, int number) => number switch
+    {
+        0 => GetBest<Armor>(context, gold),
+        1 => GetBest<Helmet>(context, gold),
+        2 => GetBest<Bracers>(context, gold),
+        3 => GetBest<Greaves>(context, gold),
+        4 => GetBest<Shield>(context, gold),
+        _ => null
+    };
+
+    private T? GetRandom<T>(IGameContext context, double maxCost)
+        where T : Equipment
+    {
+        var affordable = context.GetEquipment<T>().Where(equipment => equipment.Cost > 0 && equipment.Cost <= maxCost).ToArray();
+        return affordable.Skip(Random.Shared.Next(0, affordable.Length)).FirstOrDefault();
+    }
+
+    private T? GetBest<T>(IGameContext context, double maxCost)
+        where T : Equipment =>
+        context.GetEquipment<T>().Where(equipment => equipment.Cost > 0 && equipment.Cost <= maxCost)
+            .MaxBy(equipment => equipment.Cost);
+
+    private string GetDescription(List<Equipment> equipments) =>
+        string.Join(", ", equipments.Select(equipment => equipment.GetDescription()));
+
+    private double GetCost(List<Equipment> equipments) =>
+        equipments.Sum(equipment => equipment.Cost);
+}

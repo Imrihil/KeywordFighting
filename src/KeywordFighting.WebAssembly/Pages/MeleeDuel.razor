@@ -1,0 +1,53 @@
+﻿@page "/melee-duel"
+@inject IGameEngine engine
+@inject IGameContext context
+<PageTitle>Keyword fighting melee duel</PageTitle>
+
+<h2>Pojedynek na ubitej ziemi</h2>
+
+<div>@context?.GetHashCode()</div>
+
+@if (context == null)
+{
+    <h3>Ładowanie...</h3>
+}
+else if (!context.IsInitialized)
+{
+    <h3>@context.LastAction</h3>
+    <h3>@context.NextAction</h3>
+    @foreach (var (i, action) in context.AvailableActions.Index())
+    {
+        <button @onclick="() => engine.DoActionAsync(context, i, CancellationToken.None)">@action</button>
+    }
+}
+else if (!context.IsFinished)
+{
+    <div>@context.GetDescription()</div>
+
+    <h3>@context.LastAction</h3>
+    <h3>@context.NextAction</h3>
+    @foreach (var (i, action) in context.AvailableActions.Index())
+    {
+        <button @onclick="() => engine.DoActionAsync(context, i, CancellationToken.None)">@action</button>
+    }
+}
+else
+{
+    if (context.IsWon)
+    {
+        <h3>Walka wygrana!</h3>
+    }
+    else
+    {
+        <h3>Walka przegrana.</h3>
+    }
+    <a href="/" class="btn">Powrót</a>
+}
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        await engine.DoActionAsync(context, 0, CancellationToken.None);
+        await base.OnInitializedAsync();
+    }
+}
