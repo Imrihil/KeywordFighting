@@ -13,7 +13,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\KeywordFighting.Application\KeywordFighting.Application.csproj" />
 		<ProjectReference Include="..\KeywordFighting.Infrastructure\KeywordFighting.Infrastructure.csproj" />
 	</ItemGroup>
 

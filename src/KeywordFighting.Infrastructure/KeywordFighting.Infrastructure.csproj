@@ -14,7 +14,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <ProjectReference Include="..\KeywordFighting.Abstractions\KeywordFighting.Abstractions.csproj" />
+	  <ProjectReference Include="..\KeywordFighting.Application\KeywordFighting.Application.csproj" />
 	</ItemGroup>
 
 </Project>

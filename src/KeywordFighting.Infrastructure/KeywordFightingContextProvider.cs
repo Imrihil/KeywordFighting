@@ -7,24 +7,26 @@ using Microsoft.Extensions.Options;
 using System.Globalization;
 
 namespace KeywordFighting;
-internal class AppContext : IAppContext
+internal class KeywordFightingContextProvider(IOptionsMonitor<AppOptions> options, ILogger<KeywordFightingContextProvider> logger)
+    : IKeywordFightingContextProvider
 {
-    public IReadOnlyCollection<FightCard> FightCards { get; }
-    public IReadOnlyCollection<Equipment> Equipments { get; }
-    public IEnumerable<T> GetEquipment<T>() where T : Equipment => Equipments.OfType<T>();
+    public KeywordFightingContext Get() => _lazyContext.Value;
+    private readonly Lazy<KeywordFightingContext> _lazyContext = new(() => Load(options, logger));
 
-    public AppContext(IOptionsMonitor<AppOptions> options, ILogger<AppContext> logger)
+    private static KeywordFightingContext Load(IOptionsMonitor<AppOptions> options, ILogger<KeywordFightingContextProvider> logger)
     {
         logger.LogDebug("Loading fight cards from {path}...", options.CurrentValue.CloseCombatFilePath);
-        FightCards = LoadCards<FightCard, FightCardMap>(options.CurrentValue.CloseCombatFilePath).ToList();
-        logger.LogDebug("Loaded {count} fight cards.", FightCards.Count);
+        var fightCards = LoadCards<FightCard, FightCardMap>(options.CurrentValue.CloseCombatFilePath).ToList();
+        logger.LogDebug("Loaded {count} fight cards.", fightCards.Count);
 
         logger.LogDebug("Loading equipment from {path}...", options.CurrentValue.EquipmentFilePath);
-        Equipments = LoadCards<Equipment, EquipmentMap>(options.CurrentValue.EquipmentFilePath).Select(CastEquipment).ToList();
-        logger.LogDebug("Loaded {count} equipment cards.", Equipments.Count);
+        var equipments = LoadCards<Equipment, EquipmentMap>(options.CurrentValue.EquipmentFilePath).Select(CastEquipment).ToList();
+        logger.LogDebug("Loaded {count} equipment cards.", equipments.Count);
+
+        return new KeywordFightingContext(fightCards, equipments);
     }
 
-    private Equipment CastEquipment(Equipment equipment) => equipment.TypeRaw.ToLower() switch
+    private static Equipment CastEquipment(Equipment equipment) => equipment.TypeRaw.ToLower() switch
     {
         Weapon.TypeName => new Weapon(equipment.Name, equipment.Hands, equipment.Power, equipment.Cost),
         Shield.TypeName => new Shield(equipment.Name, equipment.Power, equipment.Cost),
