@@ -41,7 +41,8 @@ while (nextGame)
     await using var scope = host.Services.CreateAsyncScope();
 
     var engine = scope.ServiceProvider.GetRequiredService<IGameEngine>();
-    var context = scope.ServiceProvider.GetRequiredService<IGameContext>();
+    var context = await scope.ServiceProvider.GetRequiredService<IGameContextProvider>()
+        .CreateAsync(cts.Token);
     await RunEngineLoop(engine, context, cts.Token);
 
     var message = (cts.Token.IsCancellationRequested ? "Gra przerwana. " : "")

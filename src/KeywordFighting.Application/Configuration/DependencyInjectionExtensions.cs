@@ -4,6 +4,5 @@ namespace KeywordFighting.Configuration;
 public static class DependencyInjectionExtensions
 {
     public static IServiceCollection AddKeywordFightingApplication(this IServiceCollection services) => services
-        .AddScoped<IGameContext, GameContext>()
         .AddScoped<IGameEngine, GameEngine>();
 }

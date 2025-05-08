@@ -1,7 +1,7 @@
 ﻿using KeywordFighting.Model;
 
 namespace KeywordFighting;
-internal class GameContext(IKeywordFightingContextProvider provider) : IGameContext
+public class GameContext(KeywordFightingContext context) : IGameContext
 {
     public bool IsInitialized { get; set; }
     public bool IsFinished { get; set; }
@@ -10,14 +10,14 @@ internal class GameContext(IKeywordFightingContextProvider provider) : IGameCont
     public string? NextAction { get; set; }
     public string[] AvailableActions { get; set; } = ["Initialize"];
 
-    public Deck<FightCard> FightDeck { get; } = new(provider.Context.FightCards);
+    public Deck<FightCard> FightDeck { get; } = new(context.FightCards);
     public Character Character { get; } = new("Gracz");
     public Enemy Enemy { get; } = new("Wróg");
 
     public string GetDescription() => GetFullDescription(Character) + Environment.NewLine + GetFullDescription(Enemy);
     public IEnumerable<T> GetEquipment<T>()
         where T : Equipment =>
-        provider.Context.GetEquipment<T>();
+        context.GetEquipment<T>();
 
     private static string GetFullDescription(Character character) =>
         character.Description

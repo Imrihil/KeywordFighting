@@ -1,39 +1,37 @@
 ﻿@page "/melee-duel"
-@inject IGameEngine engine
-@inject IGameContext context
+@inject IGameEngine Engine
+@inject IGameContextProvider Provider
 <PageTitle>Keyword fighting melee duel</PageTitle>
 
 <h2>Pojedynek na ubitej ziemi</h2>
 
-<div>@context?.GetHashCode()</div>
-
-@if (context == null)
+@if (_context == null)
 {
     <h3>Ładowanie...</h3>
 }
-else if (!context.IsInitialized)
+else if (!_context.IsInitialized)
 {
-    <h3>@context.LastAction</h3>
-    <h3>@context.NextAction</h3>
-    @foreach (var (i, action) in context.AvailableActions.Index())
+    <h3>@_context.LastAction</h3>
+    <h3>@_context.NextAction</h3>
+    @foreach (var (i, action) in _context.AvailableActions.Index())
     {
-        <button @onclick="() => engine.DoActionAsync(context, i, CancellationToken.None)">@action</button>
+        <button @onclick="() => Engine.DoActionAsync(_context, i, CancellationToken.None)">@action</button>
     }
 }
-else if (!context.IsFinished)
+else if (!_context.IsFinished)
 {
-    <div>@context.GetDescription()</div>
+    <div>@_context.GetDescription()</div>
 
-    <h3>@context.LastAction</h3>
-    <h3>@context.NextAction</h3>
-    @foreach (var (i, action) in context.AvailableActions.Index())
+    <h3>@_context.LastAction</h3>
+    <h3>@_context.NextAction</h3>
+    @foreach (var (i, action) in _context.AvailableActions.Index())
     {
-        <button @onclick="() => engine.DoActionAsync(context, i, CancellationToken.None)">@action</button>
+        <button @onclick="() => Engine.DoActionAsync(_context, i, CancellationToken.None)">@action</button>
     }
 }
 else
 {
-    if (context.IsWon)
+    if (_context.IsWon)
     {
         <h3>Walka wygrana!</h3>
     }
@@ -45,9 +43,12 @@ else
 }
 
 @code {
+    private IGameContext _context;
+
     protected override async Task OnInitializedAsync()
     {
-        await engine.DoActionAsync(context, 0, CancellationToken.None);
+        _context = await Provider.CreateAsync(CancellationToken.None);
+        await Engine.DoActionAsync(_context, 0, CancellationToken.None);
         await base.OnInitializedAsync();
     }
 }

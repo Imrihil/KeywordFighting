@@ -5,5 +5,5 @@ public static class DependencyInjectionExtensions
 {
     public static IServiceCollection AddKeywordFighting(this IServiceCollection services) => services
         .AddSingleton<ICancellationTokenSource, RenewableCancellationTokenSource>()
-        .AddSingleton<IKeywordFightingContextProvider, KeywordFightingContextProvider>();
+        .AddSingleton<IGameContextProvider, GameContextProvider>();
 }
