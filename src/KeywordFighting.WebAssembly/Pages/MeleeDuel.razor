@@ -3,47 +3,45 @@
 @inject IGameContextProvider Provider
 <PageTitle>Keyword fighting melee duel</PageTitle>
 
-<h2>Pojedynek na ubitej ziemi</h2>
+<h3>Pojedynek na ubitej ziemi</h3>
 
 @if (_context == null)
 {
-    <h3>Ładowanie...</h3>
-}
-else if (!_context.IsInitialized)
-{
-    <h3>@_context.LastAction</h3>
-    <h3>@_context.NextAction</h3>
-    @foreach (var (i, action) in _context.AvailableActions.Index())
-    {
-        <button @onclick="() => Engine.DoActionAsync(_context, i, CancellationToken.None)">@action</button>
-    }
+    <div class="lead mt-2 mb-2">Ładowanie...</div>
 }
 else if (!_context.IsFinished)
 {
-    <div>@_context.GetDescription()</div>
-
-    <h3>@_context.LastAction</h3>
-    <h3>@_context.NextAction</h3>
-    @foreach (var (i, action) in _context.AvailableActions.Index())
+    @if (_context.IsInitialized)
     {
-        <button @onclick="() => Engine.DoActionAsync(_context, i, CancellationToken.None)">@action</button>
+        <div class="lead mt-2 mb-2">@_context.GetDescription()</div>
     }
+
+    <div class="lead mt-2 mb-2">@_context.LastAction</div>
+    <div class="lead mt-2 mb-2">@_context.NextAction</div>
+    <div class="d-grid gap-2 mt-2 mb-2">
+        @foreach (var (i, action) in _context.AvailableActions.Index())
+        {
+            <button class="btn btn-secondary" @onclick="() => Engine.DoActionAsync(_context, i, CancellationToken.None)">@action</button>
+        }
+    </div>
 }
 else
 {
     if (_context.IsWon)
     {
-        <h3>Walka wygrana!</h3>
+        <div class="lead mt-2 mb-2">Walka wygrana!</div>
     }
     else
     {
-        <h3>Walka przegrana.</h3>
+        <div class="lead mt-2 mb-2">Walka przegrana.</div>
     }
-    <a href="/" class="btn">Powrót</a>
 }
+<div class="d-grid gap-2 mt-2 mb-2">
+    <a href="/" class="btn btn-light">Powrót</a>
+</div>
 
 @code {
-    private IGameContext _context;
+    private IGameContext? _context;
 
     protected override async Task OnInitializedAsync()
     {

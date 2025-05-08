@@ -41,14 +41,14 @@ internal class GameInitializationEngine(ILogger logger) : IGameEngine
                 _characterGold = index == 0 ? 0 : 25d * Math.Pow(2, index - 3);
                 if (_characterGold > 0)
                 {
-                    context.LastAction = $"Posiadasz {_characterGold:F1} sztuk złota.";
+                    context.LastAction = $"Posiadasz {_characterGold:0.##} sztuk złota.";
                     context.NextAction = "Jak trudna ma być dla Ciebie walka?";
                     context.AvailableActions = [
-                        "trening ze słabszym przeciwnikiem o klasę",
-                        "łatwa",
-                        "wyrównana",
-                        "wymagająca",
-                        "wyzwanie z przeciwnikiem silniejszym o klasę"];
+                        "Trening ze słabszym przeciwnikiem o klasę",
+                        "Łatwa",
+                        "Wyrównana",
+                        "Wymagająca",
+                        "Wyzwanie z przeciwnikiem silniejszym o klasę"];
                 }
                 else
                 {
@@ -65,9 +65,9 @@ internal class GameInitializationEngine(ILogger logger) : IGameEngine
                 for (var i = 0; i < 4; i++)
                     _characterEquipmentProposition.Add(GenerateEquipment(context, _characterGold.Value).OrderBy(equipment => equipment.Type).ToList());
 
-                context.LastAction = $"Przeciwnik posiada {GetDescription(_enemyEquipment)} warte {GetCost(_enemyEquipment):F1} sztuk złota.";
+                context.LastAction = $"Przeciwnik posiada {GetDescription(_enemyEquipment)} warte {GetCost(_enemyEquipment):0.##} sztuk złota.";
                 context.NextAction = "W który zestaw ekwipunku chcesz się wyposażyć?";
-                context.AvailableActions = _characterEquipmentProposition.Select(list => $"{GetDescription(list)} warte {GetCost(list):F1} sztuk złota.").ToArray();
+                context.AvailableActions = _characterEquipmentProposition.Select(list => $"{GetDescription(list)} warte {GetCost(list):0.##} sztuk złota.").ToArray();
             }
             else
             {
@@ -75,8 +75,8 @@ internal class GameInitializationEngine(ILogger logger) : IGameEngine
                 context.Enemy.Equip(_enemyEquipment);
 
                 context.IsInitialized = true;
-                context.LastAction = $"Gracz posiada {GetDescription(_characterEquipmentProposition[index])} warte {GetCost(_characterEquipmentProposition[index]):F1} sztuk złota."
-                                     + Environment.NewLine + $"Przeciwnik posiada {GetDescription(_enemyEquipment)} warte {GetCost(_enemyEquipment):F1} sztuk złota.";
+                context.LastAction = $"Gracz posiada {GetDescription(_characterEquipmentProposition[index])} warte {GetCost(_characterEquipmentProposition[index]):0.##} sztuk złota."
+                                     + Environment.NewLine + $"Przeciwnik posiada {GetDescription(_enemyEquipment)} warte {GetCost(_enemyEquipment):0.##} sztuk złota.";
                 context.NextAction = null;
                 context.AvailableActions = [];
             }
