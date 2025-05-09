@@ -3,11 +3,11 @@
     <div class="d-flex flex-wrap">
         @foreach (var card in Hand.Fights)
         {
-            <FightContainer Card=@card />
+            <FightCardComponent Card=@card />
         }
         @foreach (var card in Hand.Wounds)
         {
-            <WoundContainer Card=@card />
+            <WoundCardComponent Card=@card />
         }
     </div>
 }
