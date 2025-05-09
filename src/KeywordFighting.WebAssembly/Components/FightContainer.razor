@@ -1,0 +1,9 @@
+﻿<div>
+    <h3>@Card?.Attack.Name</h3>
+    <h3>@Card?.Defense.Name</h3>
+</div>
+
+@code {
+    [Parameter]
+    public FightCard? Card { get; set; }
+}

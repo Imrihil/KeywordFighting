@@ -1,5 +1,5 @@
 ﻿namespace KeywordFighting.Model;
-public abstract record WoundCard : Card;
-public record LightWoundCard : WoundCard;
-public record SeriousWoundCard : WoundCard;
-public record StunCard : WoundCard;
+public abstract record WoundCard(double Value) : Card;
+public record LightWoundCard() : WoundCard(0.75);
+public record SeriousWoundCard() : WoundCard(1);
+public record StunCard() : WoundCard(0.6);

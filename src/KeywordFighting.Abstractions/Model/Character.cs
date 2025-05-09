@@ -197,7 +197,7 @@ public class Hand
     public StunCard? Stun => _cards.OfType<StunCard>().FirstOrDefault();
 
     public IEnumerable<FightCard> Fights => _cards.OfType<FightCard>();
-    public IEnumerable<WoundCard> Wounds => _cards.OfType<WoundCard>();
+    public IEnumerable<WoundCard> Wounds => _cards.OfType<WoundCard>().OrderBy(card => card.Value);
 
     public Damage Heal(SuccessfulAttackOutcome outcome)
     {

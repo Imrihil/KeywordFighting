@@ -1,5 +1,15 @@
 ﻿@if (Hand != null)
 {
+    <div class="d-flex flex-wrap">
+        @foreach (var card in Hand.Fights)
+        {
+            <FightContainer Card=@card />
+        }
+        @foreach (var card in Hand.Wounds)
+        {
+            <WoundContainer Card=@card />
+        }
+    </div>
 }
 
 @code {
