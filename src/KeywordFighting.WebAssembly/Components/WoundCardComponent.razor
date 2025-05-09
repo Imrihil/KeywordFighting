@@ -1,6 +1,16 @@
-﻿<h3>@Card?.Value</h3>
+﻿<div class="@GetClass(Card)">
+    @Card?.Name
+</div>
 
 @code {
     [Parameter]
     public WoundCard? Card { get; set; }
+
+    private string GetClass(WoundCard? card) => card switch
+    {
+        StunCard => "wound-card stun-card",
+        LightWoundCard => "wound-card light-wound-card",
+        SeriousWoundCard => "wound-card serious-wound-card",
+        _ => "wound-card"
+    };
 }

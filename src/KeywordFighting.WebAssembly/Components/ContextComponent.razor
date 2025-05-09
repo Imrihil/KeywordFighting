@@ -1,8 +1,23 @@
 ﻿@if (Context != null)
 {
     <div class="d-flex flex-wrap">
-        <CharacterComponent Character=@Context.Character />
-        <CharacterComponent Character=@Context.Enemy />
+        <div class="m-2">
+            <CharacterStatusComponent Character=@Context.Character />
+
+            <CharacterHealthBar Character=@Context.Character />
+
+            <EquipmentsComponent Equipments=@Context.Character.Equipment.ToList() />
+        </div>
+
+        <div class="m-2">
+            <CharacterStatusComponent Character=@Context.Enemy />
+
+            <CharacterHealthBar Character=@Context.Enemy />
+
+            <EquipmentsComponent Equipments=@Context.Enemy.Equipment.ToList() />
+        </div>
+
+        <HandComponent Hand=@Context.Character.Hand />
     </div>
 }
 

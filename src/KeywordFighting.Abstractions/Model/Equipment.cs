@@ -247,7 +247,7 @@ public static class EquipmentExtensions
 public static class DamageTypeExtensions
 {
     public static string GetDescription(this IEnumerable<DamageType> types) =>
-        string.Join(", ", types.Select(type => type.GetDescription()));
+        string.Join("/", types.Select(type => type.GetDescription()));
 
     public static string GetDescription(this DamageType type) => type switch
     {

@@ -1,0 +1,23 @@
+﻿@if (Effectiveness != null)
+{
+    <div class="fight-card-effectiveness">
+        <div class="@GetClass("block", Effectiveness.Block)">@Effectiveness.Block</div>
+        <div class="@GetClass("repulse", Effectiveness.Repulse)">@Effectiveness.Repulse</div>
+        <div class="@GetClass("dodge", Effectiveness.Dodge)">@Effectiveness.Dodge</div>
+        <div class="@GetClass("capture", Effectiveness.Capture)">@Effectiveness.Capture</div>
+        <div class="@GetClass("counterattack", Effectiveness.Counterattack)">@Effectiveness.Counterattack</div>
+    </div>
+}
+
+@code {
+
+    [Parameter]
+    public Effectiveness? Effectiveness { get; set; }
+
+    private string GetClass(string name, int? value) => value switch
+    {
+        > 0 => $"fight-card-effectiveness-{name} bg-success",
+        < 0 => $"fight-card-effectiveness-{name} bg-danger",
+        _ => $"fight-card-effectiveness-{name}",
+    };
+}

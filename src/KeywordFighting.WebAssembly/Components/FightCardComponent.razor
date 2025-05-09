@@ -1,6 +1,17 @@
-﻿<div>
-    <h3>@Card?.Attack.Name</h3>
-    <h3>@Card?.Defense.Name</h3>
+﻿<div class="fight-card">
+    @if (Card != null)
+    {
+        <div class="fight-card-attack">
+            <div class="fight-card-target">@Card.Attack.TargetRaw</div>
+            <EffectivenessComponent />
+            <div class="fight-card-damage">@($"{Card.Attack.Damage:0.##}")</div>
+            <div class="fight-card-attack-name">@Card?.Attack.Name</div>
+            <div class="fight-card-attack-keywords">@Card?.Attack.Advantage.Advantages.GetDescription()</div>
+        </div>
+        <div class="fight-card-defense">
+            <div class="fight-card-defense-name">@Card?.Defense.Name</div>
+        </div>
+    }
 </div>
 
 @code {

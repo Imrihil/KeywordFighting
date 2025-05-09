@@ -63,6 +63,8 @@ public record Character
     public bool IsStunned => Hand.Stun != null;
     public bool IsConscious => Hand.WoundsCount < FullHandSize;
     public double Health => Math.Max(0, FullHandSize - Hand.WoundsCount + (Hand.LightWound != null ? 0.5 : 0));
+    [JsonIgnore]
+    public int HealthPercent => (int)Math.Round(100 * Health / FullHandSize);
 
     public Weapon Weapon { get; set; } = Weapon.Default;
     public Shield? Shield { get; set; } = Shield.Default;
@@ -197,7 +199,7 @@ public class Hand
     public StunCard? Stun => _cards.OfType<StunCard>().FirstOrDefault();
 
     public IEnumerable<FightCard> Fights => _cards.OfType<FightCard>();
-    public IEnumerable<WoundCard> Wounds => _cards.OfType<WoundCard>().OrderBy(card => card.Value);
+    public IEnumerable<WoundCard> Wounds => _cards.OfType<WoundCard>().OrderByDescending(card => card.Value);
 
     public Damage Heal(SuccessfulAttackOutcome outcome)
     {

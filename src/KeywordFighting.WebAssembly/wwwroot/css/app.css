@@ -161,6 +161,7 @@ code {
         text-align: center;
         text-overflow: clip;
         overflow: hidden;
+        overflow-wrap: break-word;
         font-style: italic;
         line-height: 1;
     }
@@ -198,3 +199,12 @@ code {
         .equipment .equipment-cost .equipment-cost-copper {
             background: #523c14;
         }
+
+.wound-card, .fight-card {
+    border: solid 1px #444;
+    position: relative;
+    min-width: 250px;
+    max-width: 250px;
+    min-height: 350px;
+    max-height: 350px;
+}

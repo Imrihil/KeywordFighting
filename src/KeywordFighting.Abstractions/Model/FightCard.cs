@@ -66,10 +66,10 @@ public record AttackStats
 
     public string GetDescription()
     {
-        var advantages = Advantage.Advantages.Select(type => type.GetDescription()).ToArray();
+        var advantages = Advantage.Advantages.ToArray();
         return $"{Name}: {Description} ({TargetRaw}"
-               + (advantages.Length > 0 ? $", {string.Join("/", advantages)}" : "")
-               + $" [{Effectiveness.GetDescription(false)}]: {GetResultsDescription()})";
+               + (advantages.Length > 0 ? $", {advantages.GetDescription()}" : "")
+               + $" [{Effectiveness.GetDescription()}]: {GetResultsDescription()})";
     }
 
     private string GetResultsDescription()

@@ -1,11 +1,11 @@
 ﻿@if (Hand != null)
 {
-    <div class="d-flex flex-wrap">
+    <div class="d-flex flex-wrap m-2">
         @foreach (var card in Hand.Fights)
         {
             <FightCardComponent Card=@card />
         }
-        @foreach (var card in Hand.Wounds)
+        @foreach (var card in Hand.Wounds.Take(Limit ?? int.MaxValue))
         {
             <WoundCardComponent Card=@card />
         }
@@ -17,5 +17,5 @@
     public Hand? Hand { get; set; }
 
     [Parameter]
-    public bool IsRevealed { get; set; }
+    public int? Limit { get; set; }
 }
