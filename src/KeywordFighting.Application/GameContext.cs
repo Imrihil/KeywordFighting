@@ -16,17 +16,11 @@ public class GameContext(KeywordFightingContext context) : IGameContext
     public Character Character { get; } = new("Gracz");
     public Enemy Enemy { get; } = new("Wróg");
 
-    public string GetDescription() => GetFullDescription(Character) + Environment.NewLine + GetFullDescription(Enemy);
+    public string GetDescription() => 
+        Character.GetFullDescription() 
+        + Environment.NewLine + Enemy.GetFullDescription();
+
     public IEnumerable<T> GetEquipment<T>()
         where T : Equipment =>
         context.GetEquipment<T>();
-
-    private static string GetFullDescription(Character character) =>
-        character.Description
-        + (character.Weapon != Weapon.Default ? ", " + character.Weapon.GetDescription() : "")
-        + (character.Shield != Shield.Default && character.Shield != null ? ", " + character.Shield.GetDescription() : "")
-        + (character.Armor != Armor.Default ? ", " + character.Armor.GetDescription() : "")
-        + (character.Helmet != Helmet.Default ? ", " + character.Helmet.GetDescription() : "")
-        + (character.Bracers != Bracers.Default ? ", " + character.Bracers.GetDescription() : "")
-        + (character.Greaves != Greaves.Default ? ", " + character.Greaves.GetDescription() : "");
 }

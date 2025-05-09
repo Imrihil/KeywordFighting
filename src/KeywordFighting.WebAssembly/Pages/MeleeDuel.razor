@@ -9,31 +9,31 @@
 {
     <div class="lead mt-2 mb-2">Ładowanie...</div>
 }
-else if (!_context.IsFinished)
-{
-    @if (_context.IsInitialized)
-    {
-        <div class="lead mt-2 mb-2">@_context.GetDescription()</div>
-    }
-
-    <div class="lead mt-2 mb-2">@_context.LastAction</div>
-    <div class="lead mt-2 mb-2">@_context.NextAction</div>
-    <div class="d-grid gap-2 mt-2 mb-2">
-        @foreach (var (i, action) in _context.AvailableActions.Index())
-        {
-            <button class="btn btn-secondary" @onclick="() => Engine.DoActionAsync(_context, i, CancellationToken.None)">@action</button>
-        }
-    </div>
-}
 else
 {
-    if (_context.IsWon)
+    <ContextContainer Context=@_context></ContextContainer>
+
+    if (!_context.IsFinished)
     {
-        <div class="lead mt-2 mb-2">Walka wygrana!</div>
+        <div class="lead mt-2 mb-2">@_context.LastAction</div>
+        <div class="lead mt-2 mb-2">@_context.NextAction</div>
+        <div class="d-grid gap-2 mt-2 mb-2">
+            @foreach (var (i, action) in _context.AvailableActions.Index())
+            {
+                <button class="btn btn-secondary" @onclick="() => Engine.DoActionAsync(_context, i, CancellationToken.None)">@action</button>
+            }
+        </div>
     }
     else
     {
-        <div class="lead mt-2 mb-2">Walka przegrana.</div>
+        if (_context.IsWon)
+        {
+            <div class="lead mt-2 mb-2">Walka wygrana!</div>
+        }
+        else
+        {
+            <div class="lead mt-2 mb-2">Walka przegrana.</div>
+        }
     }
 }
 <div class="d-grid gap-2 mt-2 mb-2">

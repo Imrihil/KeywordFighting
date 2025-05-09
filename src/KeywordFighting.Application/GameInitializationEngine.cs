@@ -47,32 +47,40 @@ internal class GameInitializationEngine(ILogger logger) : IGameEngine
                 }
                 else
                 {
-                    context.IsInitialized = true;
                     context.LastAction = "Nie posiadasz złota. Walka odbędzie się bez broni.";
                     context.NextAction = null;
                     context.AvailableActions = [];
-                }
-            }
-            else if (context.Enemy.Gold == null || context.EquipmentPropositions.Count == 0)
-            {
-                context.Enemy.Gold = context.Character.Gold.Value * Math.Pow(2, (double)index / 2 - 1);
-                context.Enemy.Equipment = GenerateEquipment(context, context.Enemy.Gold.Value).OrderBy(equipment => equipment.Type).ToList();
-                for (var i = 0; i < 4; i++)
-                    context.EquipmentPropositions.Add(GenerateEquipment(context, context.Character.Gold.Value).OrderBy(equipment => equipment.Type).ToList());
 
-                context.LastAction = $"Przeciwnik posiada {context.Enemy.Equipment.Description()} warte {context.Enemy.Equipment.Cost():0.##} sztuk złota.";
-                context.NextAction = "W który zestaw ekwipunku chcesz się wyposażyć?";
-                context.AvailableActions = context.EquipmentPropositions.Select(list => $"{list.Description()} warte {list.Cost():0.##} sztuk złota.").ToArray();
+                    context.IsInitialized = true;
+                }
             }
             else
             {
-                context.Character.Equipment = context.EquipmentPropositions[index];
+                if (context.Enemy.Gold == null || context.EquipmentPropositions.Count == 0)
+                {
+                    context.Enemy.Gold = context.Character.Gold.Value * Math.Pow(2, (double)index / 2 - 1);
+                    context.Enemy.Equipment = GenerateEquipment(context, context.Enemy.Gold.Value);
+                    for (var i = 0; i < 4; i++)
+                        context.EquipmentPropositions.Add(GenerateEquipment(context, context.Character.Gold.Value).ToList());
 
-                context.IsInitialized = true;
-                context.LastAction = $"Gracz posiada {context.Character.Equipment.Description()} warte {context.Character.Equipment.Cost():0.##} sztuk złota."
-                                     + Environment.NewLine + $"Przeciwnik posiada {context.Enemy.Equipment.Description()} warte {context.Enemy.Equipment.Cost():0.##} sztuk złota.";
-                context.NextAction = null;
-                context.AvailableActions = [];
+                    var enemyEquipment = context.Enemy.Equipment.ToList();
+                    context.LastAction = $"Przeciwnik posiada {enemyEquipment.GetDescription()} warte {enemyEquipment.Cost():0.##} sztuk złota.";
+                    context.NextAction = "W który zestaw ekwipunku chcesz się wyposażyć?";
+                    context.AvailableActions = context.EquipmentPropositions.Select(list => $"{list.GetDescription()} warte {list.Cost():0.##} sztuk złota.").ToArray();
+                }
+                else
+                {
+
+                    context.Character.Equipment = context.EquipmentPropositions[index];
+                    var characterEquipment = context.Character.Equipment.ToList();
+                    var enemyEquipment = context.Enemy.Equipment.ToList();
+                    context.LastAction = $"Gracz posiada {characterEquipment.GetDescription()} warte {characterEquipment.Cost():0.##} sztuk złota."
+                                         + Environment.NewLine + $"Przeciwnik posiada {enemyEquipment.GetDescription()} warte {enemyEquipment.Cost():0.##} sztuk złota.";
+                    context.NextAction = null;
+                    context.AvailableActions = [];
+
+                    context.IsInitialized = true;
+                }
             }
         }
 

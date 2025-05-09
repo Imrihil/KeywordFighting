@@ -148,7 +148,8 @@ internal class GameEngine(ILogger<GameEngine> logger) : IGameEngine
         }
         else
         {
-            context.NextAction = $"Przeciwnik atakuje: {context.Enemy.NextFightCard?.Attack.Description}" + Environment.NewLine + "Wybierz obronę:";
+            context.NextAction = $"Przeciwnik atakuje: {context.Enemy.NextFightCard?.Attack.Description}"
+                                 + Environment.NewLine + Environment.NewLine + "Wybierz obronę:";
             context.AvailableActions = context.Character.Hand.Fights.Select(card => card.Defense.GetDescription()).ToArray();
         }
     }

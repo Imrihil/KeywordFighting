@@ -12,7 +12,7 @@ public record Character
     public double? Gold { get; set; }
 
     [JsonIgnore]
-    public List<Equipment> Equipment
+    public IEnumerable<Equipment> Equipment
     {
         get => new List<Equipment?>
         {
@@ -22,7 +22,7 @@ public record Character
             Helmet != Helmet.Default ? Helmet : null,
             Bracers != Bracers.Default ? Bracers : null,
             Greaves != Greaves.Default ? Greaves : null
-        }.OfType<Equipment>().ToList();
+        }.OfType<Equipment>();
 
         set
         {
@@ -64,8 +64,11 @@ public record Character
     public Greaves Greaves { get; set; } = Greaves.Default;
 
     public Hand Hand { get; set; } = new();
-    [JsonIgnore]
-    public string Description =>
+
+    public string GetFullDescription() =>
+        GetDescription() + ", " + Equipment.GetDescription();
+
+    public string GetDescription() =>
         (HasInitiative ? "=> " : "   ")
         + $"{Name}, {Health}"
         + $"/{FullHandSize} PŻ"
@@ -254,7 +257,7 @@ public class Hand
 
 public static class EquipmentExtensions
 {
-    public static string Description(this IEnumerable<Equipment> equipments) =>
+    public static string GetDescription(this IEnumerable<Equipment> equipments) =>
         string.Join(", ", equipments.Select(equipment => equipment.GetDescription()));
 
     public static double Cost(this IEnumerable<Equipment> equipments) =>

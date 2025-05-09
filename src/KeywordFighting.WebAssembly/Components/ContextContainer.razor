@@ -1,0 +1,10 @@
+﻿@if (Context != null)
+{
+    <div class="lead mt-2 mb-2">@Context.Character.GetFullDescription()</div>
+    <div class="lead mt-2 mb-2">@Context.Enemy.GetFullDescription()</div>
+}
+
+@code {
+    [Parameter]
+    public IGameContext? Context { get; set; }
+}
