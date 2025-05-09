@@ -87,31 +87,114 @@ code {
     text-align: start;
 }
 
-div.equipment {
-    border: solid 1px #ddd;
+.equipment-container {
+    min-width: 360px;
+    max-width: 360px;
 }
 
-div.equipment-weapon-2h {
-    min-width: 100px;
-    max-width: 100px;
-    min-height: 300px;
-    max-height: 300px;
+.equipment {
+    border: solid 1px #444;
+    position: relative;
+    min-width: 120px;
+    max-width: 120px;
+    min-height: 120px;
+    max-height: 120px;
 }
 
-div.equipment-weapon-1h,
-div.equipment-armor {
-    min-width: 100px;
-    max-width: 100px;
-    min-height: 200px;
-    max-height: 200px;
-}
+    .equipment.equipment-weapon-2h {
+        min-width: 120px;
+        max-width: 120px;
+        min-height: 360px;
+        max-height: 360px;
+    }
 
-div.equipment-shield,
-div.equipment-helmet,
-div.equipment-bracers,
-div.equipment-greaves {
-    min-width: 100px;
-    max-width: 100px;
-    min-height: 100px;
-    max-height: 100px;
-}
+    .equipment.equipment-weapon-1h,
+    .equipment.equipment-armor {
+        min-width: 120px;
+        max-width: 120px;
+        min-height: 240px;
+        max-height: 240px;
+    }
+
+        .equipment.equipment-weapon-1h .equipment-power,
+        .equipment.equipment-weapon-2h .equipment-power {
+            background: #a50f0f;
+            border-radius: 0% 100% 12% 88% / 0% 88% 12% 100%;
+        }
+
+    .equipment .equipment-power {
+        position: absolute;
+        top: 0;
+        right: 0;
+        margin: 2px;
+        padding: 2px;
+        text-align: center;
+        background: #478036;
+        width: 22px;
+        height: 26px;
+        border-radius: 50% 50% 50% 50% / 5% 5% 95% 95%;
+    }
+
+    .equipment .equipment-name {
+        position: absolute;
+        bottom: 22px;
+        width: 115px;
+        max-height: 36px;
+        margin: 2px;
+        padding: 2px;
+        text-transform: uppercase;
+        text-align: center;
+        text-overflow: clip;
+        overflow: hidden;
+        overflow-wrap: break-word;
+        line-height: 1;
+    }
+
+    .equipment .equipment-advantages {
+        position: absolute;
+        top: 22px;
+        width: 100%;
+        max-height: 36px;
+        margin: 2px;
+        padding: 2px;
+        text-transform: lowercase;
+        text-align: center;
+        text-overflow: clip;
+        overflow: hidden;
+        font-style: italic;
+        line-height: 1;
+    }
+
+    .equipment .equipment-cost {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        text-align: end;
+        text-overflow: clip;
+    }
+
+        .equipment .equipment-cost .equipment-cost-gold,
+        .equipment .equipment-cost .equipment-cost-silver,
+        .equipment .equipment-cost .equipment-cost-copper {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            padding: 2px;
+            margin: 0 1px;
+            text-align: center;
+            border-radius: 16px;
+            line-height: 1;
+        }
+
+        .equipment .equipment-cost .equipment-cost-gold {
+            background: #cfc61a;
+            color: #3e220a;
+        }
+
+        .equipment .equipment-cost .equipment-cost-silver {
+            background: #676767;
+        }
+
+        .equipment .equipment-cost .equipment-cost-copper {
+            background: #523c14;
+        }

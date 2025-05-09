@@ -1,12 +1,8 @@
 ﻿@if (Context != null)
 {
-    <div class="row">
-        <div class="col-6">
-            <CharacterContainer Character=@Context.Character />
-        </div>
-        <div class="col-6">
-            <CharacterContainer Character=@Context.Enemy />
-        </div>
+    <div class="d-flex flex-wrap">
+        <CharacterContainer Character=@Context.Character />
+        <CharacterContainer Character=@Context.Enemy />
     </div>
 }
 

@@ -133,7 +133,7 @@ public record Effectiveness
     {
         < 0 => "!",
         > 0 => "D",
-        _ => " "
+        _ => "_"
     };
 }
 

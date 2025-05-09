@@ -1,24 +1,26 @@
 ﻿@if (Character != null)
 {
-    <h4>
-        <span>@Character.Name</span>
-        @if (Character.IsStunned)
-        {
-            <span class="badge text-bg-danger">Ogłuszenie</span>
-        }
-        @if (Character.Strengthened > 0)
-        {
-            <span class="badge text-bg-warning">Obrażenia x2</span>
-        }
-        @if (Character.CounterattackResistance > 0)
-        {
-            <span class="badge text-bg-success">Odporność na kontratak</span>
-        }
-    </h4>
+    <div class="m-2">
+        <h4>
+            <span>@Character.Name</span>
+            @if (Character.IsStunned)
+            {
+                <span class="badge text-bg-danger">Ogłuszenie</span>
+            }
+            @if (Character.Strengthened > 0)
+            {
+                <span class="badge text-bg-warning">Obrażenia x2</span>
+            }
+            @if (Character.CounterattackResistance > 0)
+            {
+                <span class="badge text-bg-success">Odporność na kontratak</span>
+            }
+        </h4>
 
-    <EquipmentsContainer Equipments=@Character.Equipment.ToList() />
+        <EquipmentsContainer Equipments=@Character.Equipment.ToList() />
 
-    <HandContainer Hand=@Character.Hand IsRevealed=@IsRevealed />
+        <HandContainer Hand=@Character.Hand IsRevealed=@IsRevealed />
+    </div>
 }
 
 @code {

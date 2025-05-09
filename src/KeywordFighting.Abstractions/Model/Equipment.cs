@@ -258,3 +258,14 @@ public static class DamageTypeExtensions
         _ => "*"
     };
 }
+
+public static class CurrencyExtensions
+{
+    public static (int Gold, int Silver, int Copper) GetCurrency(this double cost)
+    {
+        var gold = (int)cost;
+        var silver = (int)(10 * cost) - 10 * gold;
+        var copper = (int)(100 * cost) - 100 * gold - 10 * silver;
+        return (gold, silver, copper);
+    }
+}
