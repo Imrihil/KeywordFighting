@@ -1,7 +1,13 @@
 ﻿@if (Context != null)
 {
-    <div class="lead mt-2 mb-2">@Context.Character.GetFullDescription()</div>
-    <div class="lead mt-2 mb-2">@Context.Enemy.GetFullDescription()</div>
+    <div class="row">
+        <div class="col-6">
+            <CharacterContainer Character=@Context.Character />
+        </div>
+        <div class="col-6">
+            <CharacterContainer Character=@Context.Enemy />
+        </div>
+    </div>
 }
 
 @code {

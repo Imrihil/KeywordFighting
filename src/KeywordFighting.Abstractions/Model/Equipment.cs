@@ -24,7 +24,7 @@ public record Equipment
 
     public string GetDescription()
     {
-        var advantages = Power.Advantages.Select(Translations.GetDescription).ToArray();
+        var advantages = Power.Advantages.Select(type => type.GetDescription()).ToArray();
         return $"{Name} ({Power.Min}"
                + (advantages.Length > 0 ? $", {string.Join(", ", advantages)}" : "")
                + ")";
@@ -38,6 +38,8 @@ public record Equipment
         Armor.TypeName => new Armor(Name, Power, Cost),
         Bracers.TypeName => new Bracers(Name, Power, Cost),
         Greaves.TypeName => new Greaves(Name, Power, Cost),
+        Consumable.TypeName => new Consumable(Name, Power, Cost),
+        Trinket.TypeName => new Trinket(Name, Power, Cost),
         _ => this
     };
 }
@@ -136,6 +138,34 @@ public record Greaves : Equipment
     { }
 }
 
+public record Consumable : Equipment
+{
+    public const string TypeName = "consumable";
+    public static readonly Consumable? Default = null;
+
+    public Consumable() { }
+    public Consumable(string name, Power power, double cost)
+        : base(TypeName, name, null, power, cost)
+    { }
+    public Consumable(string name, int bludgeoning, int piercing, int slashing, double cost = 0)
+        : base(TypeName, name, null, new Power(bludgeoning, piercing, slashing), cost)
+    { }
+}
+
+public record Trinket : Equipment
+{
+    public const string TypeName = "trinket";
+    public static readonly Trinket? Default = null;
+
+    public Trinket() { }
+    public Trinket(string name, Power power, double cost)
+        : base(TypeName, name, null, power, cost)
+    { }
+    public Trinket(string name, int bludgeoning, int piercing, int slashing, double cost = 0)
+        : base(TypeName, name, null, new Power(bludgeoning, piercing, slashing), cost)
+    { }
+}
+
 public record Power
 {
     public static readonly Power Zero = new(0, 0, 0);
@@ -203,4 +233,28 @@ public enum EquipmentTypeEnum
     Helmet,
     Bracers,
     Greaves
+}
+
+public static class EquipmentExtensions
+{
+    public static string GetDescription(this IEnumerable<Equipment> equipments) =>
+        string.Join(", ", equipments.Select(equipment => equipment.GetDescription()));
+
+    public static double Cost(this IEnumerable<Equipment> equipments) =>
+        equipments.Sum(equipment => equipment.Cost);
+}
+
+public static class DamageTypeExtensions
+{
+    public static string GetDescription(this IEnumerable<DamageType> types) =>
+        string.Join(", ", types.Select(type => type.GetDescription()));
+
+    public static string GetDescription(this DamageType type) => type switch
+    {
+        DamageType.Bludgeoning => "miażdżone",
+        DamageType.Piercing => "kłute",
+        DamageType.Slashing => "cięte",
+        DamageType.Counterattack => "kontratak",
+        _ => "*"
+    };
 }

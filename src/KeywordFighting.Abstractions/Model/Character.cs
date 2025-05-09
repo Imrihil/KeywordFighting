@@ -21,7 +21,9 @@ public record Character
             Armor != Armor.Default ? Armor : null,
             Helmet != Helmet.Default ? Helmet : null,
             Bracers != Bracers.Default ? Bracers : null,
-            Greaves != Greaves.Default ? Greaves : null
+            Greaves != Greaves.Default ? Greaves : null,
+            Consumable != Consumable.Default ? Consumable : null,
+            Trinket != Trinket.Default ? Trinket : null
         }.OfType<Equipment>();
 
         set
@@ -47,6 +49,12 @@ public record Character
                     case Greaves greaves:
                         Greaves = greaves;
                         break;
+                    case Consumable consumable:
+                        Consumable = consumable;
+                        break;
+                    case Trinket trinket:
+                        Trinket = trinket;
+                        break;
                 }
         }
     }
@@ -62,6 +70,8 @@ public record Character
     public Armor Armor { get; set; } = Armor.Default;
     public Bracers Bracers { get; set; } = Bracers.Default;
     public Greaves Greaves { get; set; } = Greaves.Default;
+    public Consumable? Consumable { get; set; } = Consumable.Default;
+    public Trinket? Trinket { get; set; } = Trinket.Default;
 
     public Hand Hand { get; set; } = new();
 
@@ -253,13 +263,4 @@ public class Hand
             AddSeriousWound();
         }
     }
-}
-
-public static class EquipmentExtensions
-{
-    public static string GetDescription(this IEnumerable<Equipment> equipments) =>
-        string.Join(", ", equipments.Select(equipment => equipment.GetDescription()));
-
-    public static double Cost(this IEnumerable<Equipment> equipments) =>
-        equipments.Sum(equipment => equipment.Cost);
 }

@@ -1,0 +1,21 @@
+﻿@if (Equipment != null)
+{
+    <div class="@GetClass(Equipment)">
+        <div class="equipment-power">@Equipment.Power.Min</div>
+        <div class="equipment-name">@Equipment.Name</div>
+        <div class="equipment-advantages">@Equipment.Power.Advantages.GetDescription()</div>
+        <div class="equipment-cost">@Equipment.Cost</div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public Equipment? Equipment { get; set; }
+
+    private string GetClass(Equipment equipment) => equipment switch
+    {
+        Weapon weapon =>
+            $"equipment equipment-{equipment.TypeRaw.ToLower()}{(weapon.IsTwoHanded ? "-2h" : "-1h")} equipment-{equipment.Name.Replace(" ", " - ")}",
+        _ => $"equipment equipment-{equipment.TypeRaw.ToLower()} equipment-{equipment.Name.Replace(" ", "-")}"
+    };
+}

@@ -86,3 +86,32 @@ code {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+div.equipment {
+    border: solid 1px #ddd;
+}
+
+div.equipment-weapon-2h {
+    min-width: 100px;
+    max-width: 100px;
+    min-height: 300px;
+    max-height: 300px;
+}
+
+div.equipment-weapon-1h,
+div.equipment-armor {
+    min-width: 100px;
+    max-width: 100px;
+    min-height: 200px;
+    max-height: 200px;
+}
+
+div.equipment-shield,
+div.equipment-helmet,
+div.equipment-bracers,
+div.equipment-greaves {
+    min-width: 100px;
+    max-width: 100px;
+    min-height: 100px;
+    max-height: 100px;
+}
