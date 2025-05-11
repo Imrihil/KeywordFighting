@@ -214,6 +214,19 @@ public enum TargetEnum
     Torso, Hands, Legs, Head, Counterattack
 }
 
+public static class TargetExtensions
+{
+    public static EquipmentTypeEnum GetEquipmentType(this TargetEnum target) => target switch
+    {
+        TargetEnum.Torso => EquipmentTypeEnum.Armor,
+        TargetEnum.Hands => EquipmentTypeEnum.Bracers,
+        TargetEnum.Legs => EquipmentTypeEnum.Greaves,
+        TargetEnum.Head => EquipmentTypeEnum.Helmet,
+        TargetEnum.Counterattack => EquipmentTypeEnum.Armor,
+        _ => EquipmentTypeEnum.None
+    };
+}
+
 public record FailedAttackOutcome(
     Character Attacker,
     Character Defender,

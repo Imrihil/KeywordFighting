@@ -42,6 +42,19 @@ public record Equipment
         Trinket.TypeName => new Trinket(Name, Power, Cost),
         _ => this
     };
+
+    public static Equipment? Default(Equipment equipment) => equipment switch
+    {
+        Weapon => Weapon.Default,
+        Shield => Shield.Default,
+        Helmet => Helmet.Default,
+        Armor => Armor.Default,
+        Bracers => Bracers.Default,
+        Greaves => Greaves.Default,
+        Consumable => Consumable.Default,
+        Trinket => Trinket.Default,
+        _ => null
+    };
 }
 
 public record Weapon : Equipment

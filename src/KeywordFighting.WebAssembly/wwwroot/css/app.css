@@ -93,13 +93,22 @@ code {
 }
 
 .equipment {
-    border: solid 1px #444;
+    border: solid 1px #292821;
+    border-radius: 10px;
+    background: #635531;
     position: relative;
+    margin: 1px;
     min-width: 120px;
     max-width: 120px;
     min-height: 120px;
     max-height: 120px;
+    text-overflow: clip;
+    overflow: hidden;
 }
+
+    .equipment.equipment-default {
+        background: #292821;
+    }
 
     .equipment.equipment-weapon-2h {
         min-width: 120px;
@@ -133,6 +142,16 @@ code {
         width: 22px;
         height: 26px;
         border-radius: 50% 50% 50% 50% / 5% 5% 95% 95%;
+    }
+
+    .equipment .equipment-type {
+        position: absolute;
+        top: 0;
+        left: 0;
+        margin: 2px;
+        padding: 2px;
+        width: 26px;
+        height: 26px;
     }
 
     .equipment .equipment-name {
@@ -200,11 +219,100 @@ code {
             background: #523c14;
         }
 
-.wound-card, .fight-card {
+.wound-card,
+.fight-card {
     border: solid 1px #444;
     position: relative;
     min-width: 250px;
     max-width: 250px;
     min-height: 350px;
     max-height: 350px;
+    text-overflow: clip;
+    overflow: hidden;
 }
+
+    .fight-card .fight-card-attack {
+    }
+
+        .fight-card .fight-card-attack .fight-card-target {
+            position: absolute;
+            top: 0;
+            left: 0;
+            padding: 2px;
+            width: 35px;
+            height: 30px;
+            text-align: center;
+        }
+
+        .fight-card .fight-card-attack .fight-card-effectiveness {
+            position: absolute;
+            top: 0;
+            left: 37px;
+            width: 175px;
+            height: 30px;
+        }
+
+            .fight-card .fight-card-attack .fight-card-effectiveness * {
+                margin: 0 1px;
+                width: 34px;
+                text-align: center;
+            }
+
+        .fight-card .fight-card-attack .fight-card-effects {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 35px;
+            text-align: center;
+        }
+
+        .fight-card .fight-card-attack .fight-card-effects * {
+            width: 35px;
+            height: 30px;
+        }
+
+            .fight-card .fight-card-attack .fight-card-effects .fight-card-damage {
+                margin: 2px auto;
+                padding: 2px;
+                width: 22px;
+                height: 26px;
+                text-align: center;
+                background: #a50f0f;
+                border-radius: 0% 100% 12% 88% / 0% 88% 12% 100%;
+            }
+
+            .fight-card .fight-card-attack .fight-card-effects .fight-card-stun {
+            }
+
+            .fight-card .fight-card-attack .fight-card-effects .fight-card-counterattack-resistance {
+            }
+
+            .fight-card .fight-card-attack .fight-card-effects .fight-card-strengthen {
+            }
+
+            .fight-card .fight-card-attack .fight-card-effects .fight-card-healing-serious {
+            }
+
+            .fight-card .fight-card-attack .fight-card-effects .fight-card-healing-light {
+            }
+
+        .fight-card .fight-card-attack .fight-card-attack-name {
+        }
+
+        .fight-card .fight-card-attack .fight-card-attack-keywords {
+        }
+
+        .fight-card .fight-card-attack .fight-card-attack-description {
+        }
+
+    .fight-card .fight-card-defense {
+    }
+
+        .fight-card .fight-card-defense .fight-card-effectiveness {
+        }
+
+        .fight-card .fight-card-defense .fight-card-defense-name {
+        }
+
+        .fight-card .fight-card-defense .fight-card-defense-description {
+        }
