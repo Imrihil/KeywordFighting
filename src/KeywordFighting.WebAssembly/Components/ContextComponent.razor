@@ -17,7 +17,7 @@
             <EquipmentsComponent Equipments=@Context.Enemy.Equipment.ToList() />
         </div>
 
-        <HandComponent Hand=@Context.Character.Hand />
+        <HandComponent Hand=@Context.Character.Hand Rotated=@(!Context.Character.HasInitiative) />
     </div>
 }
 

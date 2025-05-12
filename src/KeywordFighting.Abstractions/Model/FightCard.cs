@@ -17,7 +17,14 @@ public record AttackStats
     [JsonPropertyName("Target")]
     public string TargetRaw { get; set; }
     [JsonIgnore]
-    public TargetEnum Target => Enum.TryParse(TargetRaw, true, out TargetEnum @enum) ? @enum : TargetEnum.Torso;
+    public TargetEnum Target => TargetRaw switch
+    {
+        "głowa" => TargetEnum.Head,
+        "tułów" => TargetEnum.Torso,
+        "ręce" => TargetEnum.Hands,
+        "nogi" => TargetEnum.Legs,
+        _ => TargetEnum.Torso
+    };
     public Power Advantage { get; set; } = new();
     public double? Damage { get; set; }
     public int? Stun { get; set; }

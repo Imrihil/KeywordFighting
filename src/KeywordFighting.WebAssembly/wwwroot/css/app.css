@@ -172,7 +172,7 @@ code {
     .equipment .equipment-advantages {
         position: absolute;
         top: 22px;
-        width: 100%;
+        width: 115px;
         max-height: 36px;
         margin: 2px;
         padding: 2px;
@@ -231,6 +231,25 @@ code {
     overflow: hidden;
 }
 
+    .fight-card.fight-card-rotate {
+        transform: rotate(180deg);
+    }
+
+    .fight-card .fight-card-effectiveness {
+        position: absolute;
+        top: 0;
+        left: 37px;
+        width: 175px;
+        height: 30px;
+    }
+
+        .fight-card .fight-card-effectiveness * {
+            margin: 0 1px;
+            width: 34px;
+            text-align: center;
+            background: #424548;
+        }
+
     .fight-card .fight-card-attack {
     }
 
@@ -244,19 +263,6 @@ code {
             text-align: center;
         }
 
-        .fight-card .fight-card-attack .fight-card-effectiveness {
-            position: absolute;
-            top: 0;
-            left: 37px;
-            width: 175px;
-            height: 30px;
-        }
-
-            .fight-card .fight-card-attack .fight-card-effectiveness * {
-                margin: 0 1px;
-                width: 34px;
-                text-align: center;
-            }
 
         .fight-card .fight-card-attack .fight-card-effects {
             position: absolute;
@@ -266,10 +272,12 @@ code {
             text-align: center;
         }
 
-        .fight-card .fight-card-attack .fight-card-effects * {
-            width: 35px;
-            height: 30px;
-        }
+            .fight-card .fight-card-attack .fight-card-effects * {
+                margin: 2px 0;
+                width: 35px;
+                height: 30px;
+                vertical-align: middle;
+            }
 
             .fight-card .fight-card-attack .fight-card-effects .fight-card-damage {
                 margin: 2px auto;
@@ -291,28 +299,93 @@ code {
             }
 
             .fight-card .fight-card-attack .fight-card-effects .fight-card-healing-serious {
+                margin: 2px auto;
+                width: 20px;
+                background: #255827;
+                border-radius: 80% 20% 50% 50% / 80% 80% 20% 20%;
             }
 
             .fight-card .fight-card-attack .fight-card-effects .fight-card-healing-light {
+                margin: 2px auto;
+                width: 20px;
+                background: #496c4a;
+                border-radius: 80% 20% 50% 50% / 80% 80% 20% 20%;
             }
 
-        .fight-card .fight-card-attack .fight-card-attack-name {
+        .fight-card .fight-card-attack .card-name {
+            top: 32px;
+            width: 216px;
+            max-height: 18px;
         }
 
-        .fight-card .fight-card-attack .fight-card-attack-keywords {
+        .fight-card .fight-card-attack .card-keywords {
+            top: 52px;
+            width: 216px;
+            max-height: 18px;
         }
 
-        .fight-card .fight-card-attack .fight-card-attack-description {
+        .fight-card .fight-card-attack .card-description {
+            top: 72px;
+            width: 216px;
+            max-height: 126px;
         }
 
     .fight-card .fight-card-defense {
+        position: absolute;
+        left: 250px;
+        bottom: 0;
+        transform: rotate(180deg);
     }
 
         .fight-card .fight-card-defense .fight-card-effectiveness {
+            direction: rtl;
         }
 
-        .fight-card .fight-card-defense .fight-card-defense-name {
+        .fight-card .fight-card-defense .card-name {
+            top: 32px;
+            width: 246px;
+            max-height: 18px;
         }
 
-        .fight-card .fight-card-defense .fight-card-defense-description {
+        .fight-card .fight-card-defense .card-description {
+            top: 52px;
+            width: 246px;
+            max-height: 126px;
         }
+
+.card-name {
+    position: absolute;
+    margin: 2px;
+    padding: 2px;
+    text-transform: uppercase;
+    text-align: center;
+    text-overflow: clip;
+    overflow: hidden;
+    overflow-wrap: break-word;
+    line-height: 1;
+}
+
+.card-keywords {
+    position: absolute;
+    margin: 2px;
+    padding: 2px;
+    text-transform: lowercase;
+    text-align: center;
+    text-overflow: clip;
+    overflow: hidden;
+    font-style: italic;
+    line-height: 1;
+}
+
+
+.card-description {
+    position: absolute;
+    margin: 2px;
+    padding: 2px;
+    text-align: center;
+    text-overflow: clip;
+    overflow: hidden;
+    overflow-wrap: break-word;
+    font-style: italic;
+    line-height: 1.2;
+}
