@@ -20,7 +20,7 @@ else
         <HandComponent Hand=@_context.Character.Hand
                        Rotated=@(!_context.Character.HasInitiative)
                        Limit=@_context.Character.FullHandSize
-                       Actions=@_context.AvailableActions.Index().Select(tuple => new Func<Task>(() => Engine.DoActionAsync(_context, tuple.Index, CancellationToken.None))).ToArray() />
+                       OnClick=@(i => Engine.DoActionAsync(_context, i, CancellationToken.None)) />
     }
     else
     {
