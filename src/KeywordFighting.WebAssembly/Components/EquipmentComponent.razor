@@ -4,7 +4,7 @@
         <img src="@GetIcon(Equipment)" class="equipment-type" alt="@Equipment.TypeRaw" />
         <div class="equipment-power">@Equipment.Power.Min</div>
         <div class="equipment-name">@Equipment.Name</div>
-        <div class="equipment-advantages">@Equipment.Power.Advantages.GetDescription()</div>
+        <div class="card-keywords">@Equipment.Power.Advantages.GetDescription().Replace("/", " / ")</div>
         <CostComponent Cost=@Equipment.Cost />
     </div>
 }

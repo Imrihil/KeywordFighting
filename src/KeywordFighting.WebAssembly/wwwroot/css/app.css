@@ -93,9 +93,9 @@ code {
 }
 
 .equipment {
-    border: solid 1px #292821;
+    border: solid 1px #342919;
     border-radius: 10px;
-    background: #635531;
+    background: #422e11;
     position: relative;
     margin: 1px;
     min-width: 120px;
@@ -161,6 +161,7 @@ code {
         max-height: 36px;
         margin: 2px;
         padding: 2px;
+        font-weight: bold;
         text-transform: uppercase;
         text-align: center;
         text-overflow: clip;
@@ -169,20 +170,11 @@ code {
         line-height: 1;
     }
 
-    .equipment .equipment-advantages {
-        position: absolute;
-        top: 22px;
+    .equipment .card-keywords {
+        top: 28px;
         width: 115px;
-        max-height: 36px;
-        margin: 2px;
-        padding: 2px;
-        text-transform: lowercase;
-        text-align: center;
-        text-overflow: clip;
-        overflow: hidden;
+        max-height: 54px;
         overflow-wrap: break-word;
-        font-style: italic;
-        line-height: 1;
     }
 
     .equipment .equipment-cost {
@@ -221,7 +213,9 @@ code {
 
 .wound-card,
 .fight-card {
-    border: solid 1px #444;
+    border: solid 1px #292821;
+    border-radius: 10px;
+    background: #5b5245;
     position: relative;
     min-width: 250px;
     max-width: 250px;
@@ -243,14 +237,43 @@ code {
         height: 30px;
     }
 
-        .fight-card .fight-card-effectiveness * {
+        .fight-card .fight-card-effectiveness div {
             margin: 0 1px;
             width: 34px;
+            height: 35px;
             text-align: center;
             background: #424548;
+            mask: conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/68px 100%
+        }
+
+        .fight-card .fight-card-effectiveness img {
+            vertical-align: top;
+            margin: 4px;
+            width: 18px;
+        }
+
+        .fight-card .fight-card-effectiveness .fight-card-effectiveness-defense {
+            background: #478036;
+            background: linear-gradient(0deg,rgba(71, 128, 54, 0) 0%, rgba(71, 128, 54, 0.5) 50%, rgba(71, 128, 54, 1) 100%);
+        }
+
+        .fight-card .fight-card-effectiveness .fight-card-effectiveness-hit {
+            background: #A50F0F;
+            background: linear-gradient(0deg,rgba(165, 15, 15, 0) 0%, rgba(165, 15, 15, 0.5) 50%, rgba(165, 15, 15, 1) 100%);
+        }
+
+        .fight-card .fight-card-effectiveness .fight-card-effectiveness-none {
+            background: #7d716a;
+            background: linear-gradient(0deg, rgba(125, 113, 106, 0) 0%, rgba(125, 113, 106, 0.5) 50%, rgba(125, 113, 106, 1) 100%);
         }
 
     .fight-card .fight-card-attack {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 250px;
+        height: 195px;
+        border-bottom: 3px dotted #7D716A;
     }
 
         .fight-card .fight-card-attack .fight-card-target {
@@ -316,6 +339,7 @@ code {
             top: 32px;
             width: 216px;
             max-height: 18px;
+            font-weight: bold;
         }
 
         .fight-card .fight-card-attack .card-keywords {
@@ -327,7 +351,7 @@ code {
         .fight-card .fight-card-attack .card-description {
             top: 72px;
             width: 216px;
-            max-height: 126px;
+            max-height: 121px;
         }
 
     .fight-card .fight-card-defense {
@@ -369,12 +393,11 @@ code {
     position: absolute;
     margin: 2px;
     padding: 2px;
+    line-height: 1;
     text-transform: lowercase;
     text-align: center;
     text-overflow: clip;
     overflow: hidden;
-    font-style: italic;
-    line-height: 1;
 }
 
 
@@ -382,10 +405,12 @@ code {
     position: absolute;
     margin: 2px;
     padding: 2px;
+    font-size: 0.9em;
+    line-height: 1.2;
     text-align: center;
     text-overflow: clip;
+    letter-spacing: 1px;
+    font-style: italic;
     overflow: hidden;
     overflow-wrap: break-word;
-    font-style: italic;
-    line-height: 1.2;
 }

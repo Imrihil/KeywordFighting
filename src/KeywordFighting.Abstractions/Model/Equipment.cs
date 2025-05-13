@@ -60,7 +60,7 @@ public record Equipment
 public record Weapon : Equipment
 {
     public const string TypeName = "weapon";
-    public static readonly Weapon Default = new("Ręce", 1, Power.Zero, 0);
+    public static readonly Weapon Default = new("Ręce", 1, new Power(0.5, 0, 0, 0), 0);
 
     [JsonIgnore]
     public bool IsTwoHanded => Hands == 2;

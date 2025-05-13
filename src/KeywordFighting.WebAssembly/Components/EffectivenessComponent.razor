@@ -1,11 +1,21 @@
 ﻿@if (Effectiveness != null)
 {
     <div class="d-flex fight-card-effectiveness">
-        <div class="@GetClass("block", Effectiveness.Block)">@Effectiveness.Block</div>
-        <div class="@GetClass("repulse", Effectiveness.Repulse)">@Effectiveness.Repulse</div>
-        <div class="@GetClass("dodge", Effectiveness.Dodge)">@Effectiveness.Dodge</div>
-        <div class="@GetClass("capture", Effectiveness.Capture)">@Effectiveness.Capture</div>
-        <div class="@GetClass("counterattack", Effectiveness.Counterattack)">@Effectiveness.Counterattack</div>
+        <div class="@GetClass(Effectiveness.Block)">
+            <img src="icons/block.svg" alt="block" />
+        </div>
+        <div class="@GetClass(Effectiveness.Repulse)">
+            <img src="icons/repulse.svg" alt="repulse" />
+        </div>
+        <div class="@GetClass(Effectiveness.Dodge)">
+            <img src="icons/dodge.svg" alt="dodge" />
+        </div>
+        <div class="@GetClass(Effectiveness.Capture)">
+            <img src="icons/capture.svg" alt="capture" />
+        </div>
+        <div class="@GetClass(Effectiveness.Counterattack)">
+            <img src="icons/counterattack.svg" alt="counterattack" />
+        </div>
     </div>
 }
 
@@ -14,10 +24,10 @@
     [Parameter]
     public Effectiveness? Effectiveness { get; set; }
 
-    private string GetClass(string name, int? value) => value switch
+    private string GetClass(int? value) => value switch
     {
-        > 0 => $"fight-card-effectiveness-{name} bg-success",
-        < 0 => $"fight-card-effectiveness-{name} bg-danger",
-        _ => $"fight-card-effectiveness-{name}",
+        > 0 => "fight-card-effectiveness-defense",
+        < 0 => "fight-card-effectiveness-hit",
+        _ => "fight-card-effectiveness-none",
     };
 }
