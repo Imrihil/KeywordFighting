@@ -1,5 +1,11 @@
-﻿<div class="@GetClass(Card)">
-    @Card?.Name
+﻿<div class="d-flex align-items-center justify-content-center @GetClass(Card)">
+    <div class="card-name">
+        @Card?.Name
+    </div>
+    @if (Card is StunCard)
+    {
+        <img src="icons/stun.svg" alt="stun"/>
+    }
 </div>
 
 @code {

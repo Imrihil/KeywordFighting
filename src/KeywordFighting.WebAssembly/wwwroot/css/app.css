@@ -95,7 +95,10 @@ code {
 .equipment {
     border: solid 1px #342919;
     border-radius: 10px;
-    background: #422e11;
+    background-color: #422e11;
+    opacity: 0.8;
+    background-image: radial-gradient( ellipse farthest-corner at 10px 10px, #544228, #544228 50%, #422e11 50%);
+    background-size: 10px 10px;
     position: relative;
     margin: 1px;
     min-width: 120px;
@@ -107,7 +110,10 @@ code {
 }
 
     .equipment.equipment-default {
-        background: #292821;
+        background-color: #292821;
+        opacity: 0.8;
+        background-image: radial-gradient( ellipse farthest-corner at 10px 10px, #323129, #323129 50%, #292821 50%);
+        background-size: 10px 10px;
     }
 
     .equipment.equipment-weapon-2h {
@@ -215,7 +221,6 @@ code {
 .fight-card {
     border: solid 1px #292821;
     border-radius: 10px;
-    background: #5b5245;
     position: relative;
     min-width: 250px;
     max-width: 250px;
@@ -224,6 +229,41 @@ code {
     text-overflow: clip;
     overflow: hidden;
 }
+
+.wound-card {
+    background-color: #a50f0f;
+    opacity: 0.8;
+    background: linear-gradient(135deg, #b73f3f55 25%, transparent 25%) -10px 0/ 20px 20px, linear-gradient(225deg, #b73f3f 25%, transparent 25%) -10px 0/ 20px 20px, linear-gradient(315deg, #b73f3f55 25%, transparent 25%) 0px 0/ 20px 20px, linear-gradient(45deg, #b73f3f 25%, #a50f0f 25%) 0px 0/ 20px 20px;
+    text-align: center;
+}
+
+    .wound-card div {
+        vertical-align: middle;
+        position: relative;
+    }
+
+    .wound-card img {
+        width: 40px;
+        height: 40px;
+    }
+
+.fight-card {
+    background-color: #5b5245;
+    opacity: 0.8;
+    background-image: linear-gradient(135deg, #6b6357 25%, transparent 25%), linear-gradient(225deg, #6b6357 25%, transparent 25%), linear-gradient(45deg, #6b6357 25%, transparent 25%), linear-gradient(315deg, #6b6357 25%, #5b5245 25%);
+    background-position: 10px 0, 10px 0, 0 0, 0 0;
+    background-size: 10px 10px;
+    background-repeat: repeat;
+}
+
+    .fight-card:hover {
+        background-color: #6b6357;
+        opacity: 0.8;
+        background-image: linear-gradient(135deg, #7b746a 25%, transparent 25%), linear-gradient(225deg, #7b746a 25%, transparent 25%), linear-gradient(45deg, #7b746a 25%, transparent 25%), linear-gradient(315deg, #7b746a 25%, #6b6357 25%);
+        background-position: 10px 0, 10px 0, 0 0, 0 0;
+        background-size: 10px 10px;
+        background-repeat: repeat;
+    }
 
     .fight-card.fight-card-rotate {
         transform: rotate(180deg);

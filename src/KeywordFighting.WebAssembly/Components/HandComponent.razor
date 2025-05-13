@@ -1,9 +1,11 @@
 ﻿@if (Hand != null)
 {
     <div class="d-flex flex-wrap m-2">
-        @foreach (var card in Hand.Fights)
+        @foreach (var (card, action) in Hand.Fights.Zip(Actions ?? []))
         {
-            <FightCardComponent Card=@card Rotated=@Rotated />
+            <button class="@($"{(Rotated == true ? "fight-card fight-card-rotate" : "fight-card")}")" @onclick=@action>
+                <FightCardComponent Card=@card Rotated=@Rotated />
+            </button>
         }
         @foreach (var card in Hand.Wounds.Take(Limit ?? int.MaxValue))
         {
@@ -21,4 +23,7 @@
 
     [Parameter]
     public bool? Rotated { get; set; }
+
+    [Parameter]
+    public Func<Task>[]? Actions { get; set; }
 }
