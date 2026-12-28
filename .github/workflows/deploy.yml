@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: 
-    - master
+    - main
     paths-ignore:
     - .github/workflows/**
 
@@ -27,6 +27,9 @@ jobs:
     # publishes Blazor project to the release-folder
     - name: Publish
       run: dotnet publish src/KeywordFighting.WebAssembly/KeywordFighting.WebAssembly.csproj -c Release -o release --nologo
+
+    - name: Fix base href for GitHub Pages
+      run: sed -i 's|<base href="/" />|<base href="/KeywordFighting/" />|' release/wwwroot/index.html
 
     # copy index.html to 404.html to serve the same file when a file is not found
     - name: copy index.html to 404.html
