@@ -1,14 +1,17 @@
 ﻿@page "/cards"
 @inject IKeywordFightingContextProvider Provider
+<PageTitle>Keyword Fighting Cards</PageTitle>
 
 <h3>Karty walki</h3>
 
 @if (_context != null)
 {
-    <div class="d-flex flex-wrap mt-2 mb-2">
+    <div class="d-flex flex-wrap mt-2 mb-2" style="min-width: 775px;">
         @foreach (var card in _context.FightCards)
         {
-            <FightCardComponent Card=@card></FightCardComponent>
+            <div class="fight-card">
+                <FightCardComponent Card=@card></FightCardComponent>
+            </div>
         }
     </div>
 }
