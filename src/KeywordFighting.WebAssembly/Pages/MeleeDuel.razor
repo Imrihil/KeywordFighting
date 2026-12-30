@@ -3,7 +3,7 @@
 @inject IGameContextProvider Provider
 <PageTitle>Keyword Fighting Melee Duel</PageTitle>
 
-<h3>Pojedynek na ubitej ziemi</h3>
+<h3 class="kf-duel-title">Pojedynek na ubitej ziemi</h3>
 
 @if (_context == null)
 {
@@ -12,28 +12,46 @@
 else
 {
     <ContextComponent Context=@_context />
-    <div class="lead mt-2 mb-2">@_context.LastAction</div>
-    <div class="lead mt-2 mb-2">@_context.NextAction</div>
+    @* AI-generated: last action muted, next action highlighted as the
+       instruction the player should follow now. *@
+    @if (!string.IsNullOrWhiteSpace(_context.LastAction))
+    {
+        <div class="kf-last-action">@_context.LastAction</div>
+    }
+    <div class="kf-next-action">@_context.NextAction</div>
 
     if (_context.IsInitialized && !_context.IsFinished)
     {
-        <HandComponent Hand=@_context.Character.Hand
-                       Rotated=@(!_context.Character.HasInitiative)
-                       Limit=@_context.Character.FullHandSize
-                       OnClick=@(i => Engine.DoActionAsync(_context, i, CancellationToken.None)) />
+        @* AI-generated: hand in a collapsible panel; expanded by default
+           because playing a card is the main action, but it can be folded
+           away on a phone to see the whole situation. *@
+        <CollapsiblePanel ToggleLabel="Karty" InitiallyExpanded="true">
+            <HeaderContent>
+                <h4 class="kf-hand-title">Karty na ręce</h4>
+                <div class="kf-hand-summary">
+                    @(_context.Character.HasInitiative ? "Masz inicjatywę: zagrywasz kartę ataku." : "Przeciwnik ma inicjatywę: zagrywasz kartę obrony.")
+                </div>
+            </HeaderContent>
+            <ChildContent>
+                <HandComponent Hand=@_context.Character.Hand
+                               Rotated=@(!_context.Character.HasInitiative)
+                               Limit=@_context.Character.FullHandSize
+                               OnClick=@(i => Engine.DoActionAsync(_context, i, CancellationToken.None)) />
+            </ChildContent>
+        </CollapsiblePanel>
     }
     else
     {
         <div class="d-grid gap-2 mt-2 mb-2">
             @foreach (var (i, action) in _context.AvailableActions.Index())
             {
-                <button class="btn btn-secondary" @onclick="() => Engine.DoActionAsync(_context, i, CancellationToken.None)">@action</button>
+                <button class="btn btn-secondary kf-action-button" @onclick="() => Engine.DoActionAsync(_context, i, CancellationToken.None)">@action</button>
             }
         </div>
     }
 }
 <div class="d-grid gap-2 mt-2 mb-2">
-    <a href="." class="btn btn-light">Powrót</a>
+    <a href="." class="btn btn-light kf-action-button">Powrót</a>
 </div>
 
 @code {

@@ -1,0 +1,40 @@
+﻿@* AI-generated: panel that collapses on small screens only.
+   On wider screens the toggle is hidden and the body is always shown (see
+   .kf-panel styles in wwwroot/css/app.css), so desktop layout is unchanged.
+   HeaderContent (name, status badges, health bar) stays visible either way. *@
+<section class="kf-panel @(_expanded ? "kf-panel-expanded" : null)">
+    <div class="kf-panel-header">
+        <div class="kf-panel-header-content">
+            @HeaderContent
+        </div>
+        <button type="button" class="kf-panel-toggle" aria-expanded="@_expanded"
+                @onclick="() => _expanded = !_expanded">
+            @ToggleLabel <span aria-hidden="true">@(_expanded ? "▴" : "▾")</span>
+        </button>
+    </div>
+    <div class="kf-panel-body">
+        @ChildContent
+    </div>
+</section>
+
+@code {
+    [Parameter]
+    public string ToggleLabel { get; set; } = "Szczegóły";
+
+    [Parameter]
+    public bool InitiallyExpanded { get; set; }
+
+    [Parameter]
+    public RenderFragment? HeaderContent { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private bool _expanded;
+
+    protected override void OnInitialized()
+    {
+        _expanded = InitiallyExpanded;
+        base.OnInitialized();
+    }
+}

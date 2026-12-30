@@ -1,25 +1,74 @@
 ﻿@if (Context != null)
 {
-    <div class="d-flex flex-wrap">
-        <div class="m-2">
-            <CharacterStatusComponent Character=@Context.Character />
+    @* AI-generated: player and enemy panels for wider screens (hidden on
+       phones, where the sticky bar above takes over). *@
+    @* AI-generated: compact sticky bar, phones only (CSS hides it on wider
+       screens, where the panels below show everything). Health and states
+       stay visible while scrolling, and each fighter's equipment expands
+       from here in its original 3x3 grid -- so on phones the panels below
+       are hidden entirely. *@
+    <div class="kf-sticky-health">
+        @* The whole fighter block is the equipment tab: chevron, name,
+           states and health bar, no separate button. *@
+        <button type="button" class="kf-sticky-fighter"
+                aria-expanded="@(_equipmentOf == "character")"
+                @onclick='() => ToggleEquipment("character")'>
+            <span class="kf-sticky-chevron" aria-hidden="true">@(_equipmentOf == "character" ? "▴" : "▾")</span>
+            <span class="kf-sticky-fighter-main">
+                <CharacterStatusComponent Character=@Context.Character />
+                <CharacterHealthBar Character=@Context.Character />
+            </span>
+        </button>
+        <button type="button" class="kf-sticky-fighter"
+                aria-expanded="@(_equipmentOf == "enemy")"
+                @onclick='() => ToggleEquipment("enemy")'>
+            <span class="kf-sticky-chevron" aria-hidden="true">@(_equipmentOf == "enemy" ? "▴" : "▾")</span>
+            <span class="kf-sticky-fighter-main">
+                <CharacterStatusComponent Character=@Context.Enemy />
+                <CharacterHealthBar Character=@Context.Enemy />
+            </span>
+        </button>
+        @if (_equipmentOf != null)
+        {
+            <div class="kf-sticky-equipment">
+                <EquipmentsComponent Equipments=@((_equipmentOf == "character"
+                    ? Context.Character
+                    : Context.Enemy).Equipment.ToList()) />
+            </div>
+        }
+    </div>
 
-            <CharacterHealthBar Character=@Context.Character />
+    <div class="kf-context">
+        <CollapsiblePanel ToggleLabel="Ekwipunek">
+            <HeaderContent>
+                <CharacterStatusComponent Character=@Context.Character />
+                <CharacterHealthBar Character=@Context.Character />
+            </HeaderContent>
+            <ChildContent>
+                <EquipmentsComponent Equipments=@Context.Character.Equipment.ToList() />
+            </ChildContent>
+        </CollapsiblePanel>
 
-            <EquipmentsComponent Equipments=@Context.Character.Equipment.ToList() />
-        </div>
-
-        <div class="m-2">
-            <CharacterStatusComponent Character=@Context.Enemy />
-
-            <CharacterHealthBar Character=@Context.Enemy />
-
-            <EquipmentsComponent Equipments=@Context.Enemy.Equipment.ToList() />
-        </div>
+        <CollapsiblePanel ToggleLabel="Ekwipunek">
+            <HeaderContent>
+                <CharacterStatusComponent Character=@Context.Enemy />
+                <CharacterHealthBar Character=@Context.Enemy />
+            </HeaderContent>
+            <ChildContent>
+                <EquipmentsComponent Equipments=@Context.Enemy.Equipment.ToList() />
+            </ChildContent>
+        </CollapsiblePanel>
     </div>
 }
 
 @code {
     [Parameter]
     public IGameContext? Context { get; set; }
+
+    // AI-generated: which fighter's equipment is expanded in the sticky bar
+    // ("character", "enemy" or null when both are folded).
+    private string? _equipmentOf;
+
+    private void ToggleEquipment(string who) =>
+        _equipmentOf = _equipmentOf == who ? null : who;
 }

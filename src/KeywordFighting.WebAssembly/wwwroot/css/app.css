@@ -518,3 +518,297 @@ code {
     font-size: 0.95rem;
     opacity: 0.85;
 }
+
+/* AI-generated: duel view readability, especially on phones.
+   Player/enemy/hand live in .kf-panel sections. Below 768px the panel body
+   (equipment, cards) is folded away until the toggle is tapped, while the
+   header (name, status badges, health bar) always stays visible. On wider
+   screens there is no toggle and everything is shown, as before. */
+.kf-duel-title {
+    margin-bottom: 0.5rem;
+}
+
+.kf-last-action {
+    margin: 0.5rem 0;
+    opacity: 0.85;
+}
+
+.kf-next-action {
+    margin: 0.5rem 0 1rem 0;
+    padding: 0.75rem 1rem;
+    border-left: 4px solid #0d6efd;
+    border-radius: 0.375rem;
+    background: rgba(13, 110, 253, 0.15);
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.kf-context {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.kf-panel {
+    border: 1px solid #3a3f44;
+    border-radius: 0.75rem;
+    padding: 0.75rem;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.kf-panel-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.kf-panel-header-content {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.kf-panel-header-content h4 {
+    margin-bottom: 0.25rem;
+}
+
+.kf-panel-toggle {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #565e64;
+    border-radius: 0.5rem;
+    background: #2b3035;
+    color: #fff;
+    font-weight: 600;
+}
+
+.kf-panel .progress {
+    height: 1.5rem;
+}
+
+.kf-panel .progress-bar {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.kf-panel .equipment-container {
+    margin-inline: auto;
+}
+
+.kf-hand {
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.kf-hand-title {
+    margin-bottom: 0.25rem;
+}
+
+.kf-hand-summary {
+    opacity: 0.85;
+}
+
+.kf-action-button {
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    font-weight: 600;
+    white-space: normal;
+}
+
+@media (min-width: 768px) {
+    .kf-context {
+        flex-direction: row;
+        align-items: flex-start;
+    }
+
+    .kf-context .kf-panel {
+        flex: 1 1 0;
+    }
+
+    /* No folding on wider screens: hide the toggle, always show the body. */
+    .kf-panel-toggle {
+        display: none;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .kf-panel-body {
+        display: none;
+    }
+
+    .kf-panel-expanded .kf-panel-body {
+        display: block;
+    }
+
+    /* Hand as a swipeable row with snap, instead of a tall wrapped stack:
+       one card plus a peek of the next, swipe sideways for the rest. */
+    .kf-hand {
+        justify-content: flex-start;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding-bottom: 0.5rem;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .kf-hand > * {
+        flex: 0 0 auto;
+        scroll-snap-align: center;
+    }
+}
+
+/* The equipment grid is a fixed 360px wide; shrink it a little on narrow
+   phones so it fits inside the panel instead of sticking out. */
+@media (max-width: 430px) {
+    .kf-panel .equipment-container,
+    .kf-sticky-equipment .equipment-container {
+        zoom: 0.92;
+    }
+}
+
+@media (max-width: 380px) {
+    .kf-panel .equipment-container,
+    .kf-sticky-equipment .equipment-container {
+        zoom: 0.86;
+    }
+}
+
+@media (max-width: 340px) {
+    .kf-panel .equipment-container,
+    .kf-sticky-equipment .equipment-container {
+        zoom: 0.78;
+    }
+}
+
+/* AI-generated: sticky bar on phones -- health, states and expandable
+   equipment for both fighters, sticking to the top while scrolling so they
+   are visible even deep in the hand of cards. Hidden on wider screens,
+   where the player/enemy panels show everything instead. */
+.kf-sticky-health {
+    display: none;
+}
+
+@media (max-width: 767.98px) {
+    .kf-sticky-health {
+        position: sticky;
+        top: 0.5rem;
+        z-index: 1020;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin-bottom: 0.75rem;
+        padding: 0.5rem;
+        /* No frame of its own: the tabs/equipment frame inside is the only
+           one, the background just occludes content scrolling underneath. */
+        border-radius: 0.75rem;
+        background: #212529;
+    }
+
+    .kf-sticky-fighter {
+        min-width: 0;
+    }
+
+    .kf-sticky-fighter h4 {
+        font-size: 1rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .kf-sticky-fighter .badge {
+        font-size: 0.7rem;
+    }
+
+    .kf-sticky-fighter .mt-2 {
+        margin-top: 0 !important;
+    }
+
+    .kf-sticky-fighter .mb-2 {
+        margin-bottom: 0 !important;
+    }
+
+    .kf-sticky-fighter .progress {
+        height: 1.25rem;
+    }
+
+    .kf-sticky-fighter .progress-bar {
+        font-size: 0.9rem;
+        font-weight: 700;
+    }
+}
+
+/* AI-generated: on phones the sticky bar replaces the player/enemy panels
+   entirely; equipment expands from the bar in its original 3x3 grid. */
+@media (max-width: 767.98px) {
+    .kf-context {
+        display: none;
+    }
+
+    /* Each fighter block is a clickable equipment tab, framed all around.
+       The folded tab has a slightly lighter background and a complete
+       frame, separating it from the equipment below; the expanded tab
+       keeps the plain bar background, same as the equipment grid, and its
+       frame opens at the bottom so tab and grid read as one area. */
+    .kf-sticky-fighter {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.375rem;
+        width: 100%;
+        padding: 0.5rem;
+        border: 1px solid #495057;
+        border-radius: 0.5rem;
+        background: #343a40;
+        color: inherit;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    /* Blazor renders aria-expanded only when true (empty value). The
+       expanded tab merges into the framed equipment area below: solid bar
+       background covers the frame's top edge under it, while the frame
+       passes under the folded tab, separating it from the equipment. */
+    .kf-sticky-fighter[aria-expanded] {
+        position: relative;
+        z-index: 1;
+        background: #212529;
+        border-color: #3a3f44;
+        border-bottom-color: transparent;
+        border-radius: 0.5rem 0.5rem 0 0;
+    }
+
+    .kf-sticky-chevron {
+        flex: 0 0 auto;
+        line-height: 1.6;
+    }
+
+    .kf-sticky-fighter-main {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .kf-sticky-equipment {
+        grid-column: 1 / -1;
+        min-width: 0;
+        /* Pull up against the tabs so the frame connects with them. */
+        margin-top: calc(-0.75rem - 1px);
+        padding: 0.5rem 0.25rem;
+        border: 1px solid #3a3f44;
+        border-radius: 0.5rem;
+    }
+
+    /* Square off the frame corner under the expanded tab. */
+    .kf-sticky-health:has(> .kf-sticky-fighter:first-child[aria-expanded]) .kf-sticky-equipment {
+        border-top-left-radius: 0;
+    }
+
+    .kf-sticky-health:has(> .kf-sticky-fighter:nth-child(2)[aria-expanded]) .kf-sticky-equipment {
+        border-top-right-radius: 0;
+    }
+
+    /* The original 3x3 equipment grid, centered in the sticky bar. */
+    .kf-sticky-equipment .equipment-container {
+        margin-inline: auto;
+    }
+}
