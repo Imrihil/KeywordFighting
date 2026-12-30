@@ -455,3 +455,66 @@ code {
     overflow: hidden;
     overflow-wrap: break-word;
 }
+
+/* AI-generated: readability/responsiveness fixes for the home page.
+   The app container used to force min-width: 800px (see index.html), so on a
+   390px-wide phone the buttons were ~776px wide and the page scrolled sideways. */
+/* No global overflow-x: hidden here: subpages (duel, galleries) contain
+   elements wider than a phone screen and must stay horizontally scrollable.
+   The home page fits on its own once the 800px minimum is gone. */
+
+.home-panel {
+    max-width: 720px;
+    margin-inline: auto;
+    /* Centre the panel vertically instead of clustering it at the top with a
+       large empty area below on desktop. */
+    min-height: calc(100dvh - 3rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 1rem;
+}
+
+.home-title {
+    font-size: clamp(2rem, 8vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 0.75rem;
+}
+
+.home-title:focus {
+    /* Blazor focuses the heading after navigation; don't draw a box around it. */
+    outline: none;
+}
+
+.home-subtitle {
+    font-size: 1.125rem;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+}
+
+.home-greeting {
+    margin-bottom: 1.5rem;
+}
+
+.home-actions .btn {
+    /* Comfortable touch target, and long labels wrap instead of overflowing. */
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+    white-space: normal;
+}
+
+.home-action-primary {
+    min-height: 60px;
+    font-size: 1.25rem;
+}
+
+.home-actions-label {
+    margin-top: 0.75rem;
+    font-size: 0.95rem;
+    opacity: 0.85;
+}

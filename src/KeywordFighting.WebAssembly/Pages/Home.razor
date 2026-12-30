@@ -1,12 +1,19 @@
 ﻿@page "/"
 
-<PageTitle>Keyword fighting engine</PageTitle>
+<PageTitle>Keyword Fighting</PageTitle>
 
-@* <h1>Hello adventurer! Would you like to try keyword fighting engine?</h1> *@
-<div class="lead">Witaj wędrowcze! Czy chciałbyś wypróbować mechanikę walki opartą na słowach kluczowych?</div>
+<main class="home-panel">
+    <h1 class="home-title">Keyword Fighting</h1>
+    <p class="home-subtitle">
+        Prosty system walki oparty na słowach kluczowych: zagrywasz karty ataku
+        i obrony, a słowa kluczowe na kartach decydują o przebiegu starcia.
+    </p>
+    <p class="lead home-greeting">Witaj wędrowcze! Czy chciałbyś wypróbować mechanikę walki opartą na słowach kluczowych?</p>
 
-<div class="d-grid gap-2 mt-2 mb-2">
-    <a href="melee-duel" class="btn btn-secondary">Nowy pojedynek na ubitej ziemi</a>
-    <a href="cards" class="btn btn-secondary">Chcę zobaczyć karty walki</a>
-    <a href="equipment" class="btn btn-secondary">Chcę zobaczyć ekwipunek</a>
-</div>
+    <div class="d-grid gap-2 home-actions">
+        <a href="melee-duel" class="btn btn-primary btn-lg home-action-primary">Nowy pojedynek na ubitej ziemi</a>
+        <div class="home-actions-label">Albo najpierw przejrzyj:</div>
+        <a href="cards" class="btn btn-outline-light">Chcę zobaczyć karty walki</a>
+        <a href="equipment" class="btn btn-outline-light">Chcę zobaczyć ekwipunek</a>
+    </div>
+</main>
